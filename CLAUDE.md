@@ -144,3 +144,19 @@
 - Host: FC 가중치는 Shared RAM User Data(128워드). 부분 결과는 워커당 16워드.
 - 후보 구조(학습 실험 전 출발점): 3×3 합성곱 필터 몇 개 + ReLU + 사분면 pooling → 워커가 FC 일부까지 계산해 클래스 10개 부분 점수를 내고(16워드 안), Host 는 4개 합 + bias 후 argmax. 이렇게 하면 FC 가중치가 Worker 이미지에 들어가 Host User Data 부담이 줄어든다.
 - 시간 예산: 프레임 간격 약 1.5M 클럭. Worker 실행 시간은 TIMEOUT 값(2절) 안이어야 한다.
+
+## 10. 보드 모듈 명세 (구현 기준)
+
+공통: 클럭 하나(`clk`), 보드 리셋 `rst_n`(동기, active low). 레지스터 접근은 Host 의 한 클럭(쓰기는 `we = 1` 인 상승 에지). 읽기 데이터는 같은 클럭 조합 출력.
+
+레지스터 버스: sys_bus_ctrl 이 0x3C0-0x3FF 접근을 모든 장치에 같은 신호(`reg_addr[9:0]`, `reg_we`, `reg_wdata`)로 뿌리고, 각 장치는 자기 주소만 디코드해 `reg_rdata`(아니면 0)를 낸다. sys_bus_ctrl 이 OR 해서 Host 에 돌려준다.
+
+메모리 클라이언트 포트(DMA, CC): `req`, `addr`, `we`, `wdata` 를 grant 까지 유지. `gnt` 는 조합 출력이며 grant 클럭에 읽기 데이터가 유효하고 쓰기는 그 상승 에지에 일어난다. 중재(shared_arb): Host 접근 클럭에는 grant 없음, 두 클라이언트가 동시에 요청하면 직전 grant 를 받지 않은 쪽. Flash 도 같은 모듈로 Host(FLASH_DATA 읽기)와 CC 를 중재.
+
+- host_block: Host CPU + Host SRAM(512) + Boot ROM(512) + IC. 주소 < 0x200: 읽기는 BOOT ? Boot ROM : Host SRAM, 쓰기는 BOOT ? Host SRAM : 무시 + `bus_err_set`. 주소 ≥ 0x200 은 sys_bus_ctrl 로. CPU 리셋 = `rst_n & ~host_rst`.
+- sys_bus_ctrl: BOOT_CTRL(BOOT 리셋 1, 0 쓰면 1→0 일 때만 `host_rst` 한 클럭; 1 쓰기는 무시, BOOT 는 보드 리셋으로만 1. BUS_ERR 은 `bus_err_set` 으로 1, 1 쓰면 해제), FLASH_ADDR(12-bit), FLASH_DATA(읽으면 flash[FLASH_ADDR], 그 상승 에지에 FLASH_ADDR+1). 0x200-0x3BF → Shared RAM, 0x3C0-0x3FF → 레지스터. 없는 레지스터는 0, 쓰기 무시.
+- intc: 소스 펄스 `evt[2:0]`(FRAME, DMA, CLUSTER) → pending. IC_CLR_* 쓰기로 해제, 같은 클럭에 이벤트가 오면 이벤트 우선. `irq = |(pending & enable)`, IC_VECTOR = 허용된 대기 중 번호 최소의 벡터, 없으면 0.
+- gpio: GPIO_OUT R/W(리셋 0) → `gpio_out[11:0]`. GPIO_IN = `gpio_in` 2단 동기화.
+- video_dma: `cam_vsync` 펄스로 프레임 시작(포인터 0). FULL 이면 그 프레임은 버리고 OVF = 1. `cam_valid` 마다 버퍼[ptr] = cam_data, 128개가 차면 FULL = 1, FRAME 이벤트. vsync 가 128개 전에 다시 오면 처음부터. DMA_DST 쓰기: FULL & ~BUSY 일 때만 — 범위(0x200 ≤ dst, dst + 128 ≤ 0x3C0) 밖이면 ERR = 1 로 끝, 안이면 BUSY = 1 로 128워드 전송 후 FULL = 0, BUSY = 0, DMA 이벤트. 그 외 상태에서 DMA_DST 쓰기는 무시. DMA_STAT 쓰기: bit0 = 1 이면(~BUSY 일 때) 버퍼 비움, bit2/bit3 = 1 이면 OVF/ERR 해제.
+- cluster_ctrl: CC_PROG 쓰기(~BUSY) → LOAD: flash[prog] = N, flash[prog+1..prog+N] 를 Local SRAM 0..N-1 에 4개 동시에. 끝나면 LOADED = 1(LOAD 시작 때 0). CC_FRAME 은 슬롯 주소 저장. CC_START 쓰기(~BUSY & LOADED, 아니면 무시) → frame_id 저장, DONE/TIMEOUT 자동 해제, SCATTER: shared[frame..+127] → 4개 Local 0x300.., 이어서 워커 k 에 0x3F0 = k, 0x3F1 = frame_id, 0x3FF = 0. RUN: 워커 리셋 해제, 워커 버스의 0x3FF 쓰기를 DONE 으로 기록, 4개 모두면 GATHER, 65,536클럭 넘으면 워커 리셋 + TIMEOUT = 1 + CLUSTER 이벤트(부분 결과 안 씀). GATHER: 워커 리셋, Local[k] 0x380+j → shared 0x380 + 16k + j (j = 0-15). 끝나면 DONE = 1, CLUSTER 이벤트. CC_STAT: LOADED, BUSY(IDLE 이 아님), DONE, TIMEOUT. DONE/TIMEOUT 은 1 쓰면 해제.
+- worker_node: CPU + Local SRAM(1024). `wrst_n = 0` 이면 Local SRAM 포트는 CC, 1 이면 CPU. CPU irq = 0. `done_wr` = CPU 가 0x3FF 에 쓰는 클럭.
