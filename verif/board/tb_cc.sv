@@ -51,6 +51,7 @@ module tb_cc;
     task automatic wait_idle(input int limit);
         int t = 0;
         while (stat() & 4'b0010) begin @(negedge clk); t++; if (t > limit) break; end
+        @(negedge clk);
     endtask
 
     initial begin

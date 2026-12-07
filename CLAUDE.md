@@ -160,3 +160,12 @@
 - video_dma: `cam_vsync` 펄스로 프레임 시작(포인터 0). FULL 이면 그 프레임은 버리고 OVF = 1. `cam_valid` 마다 버퍼[ptr] = cam_data, 128개가 차면 FULL = 1, FRAME 이벤트. vsync 가 128개 전에 다시 오면 처음부터. DMA_DST 쓰기: FULL & ~BUSY 일 때만 — 범위(0x200 ≤ dst, dst + 128 ≤ 0x3C0) 밖이면 ERR = 1 로 끝, 안이면 BUSY = 1 로 128워드 전송 후 FULL = 0, BUSY = 0, DMA 이벤트. 그 외 상태에서 DMA_DST 쓰기는 무시. DMA_STAT 쓰기: bit0 = 1 이면(~BUSY 일 때) 버퍼 비움, bit2/bit3 = 1 이면 OVF/ERR 해제.
 - cluster_ctrl: CC_PROG 쓰기(~BUSY) → LOAD: flash[prog] = N, flash[prog+1..prog+N] 를 Local SRAM 0..N-1 에 4개 동시에. 끝나면 LOADED = 1(LOAD 시작 때 0). CC_FRAME 은 슬롯 주소 저장. CC_START 쓰기(~BUSY & LOADED, 아니면 무시) → frame_id 저장, DONE/TIMEOUT 자동 해제, SCATTER: shared[frame..+127] → 4개 Local 0x300.., 이어서 워커 k 에 0x3F0 = k, 0x3F1 = frame_id, 0x3FF = 0. RUN: 워커 리셋 해제, 워커 버스의 0x3FF 쓰기를 DONE 으로 기록, 4개 모두면 GATHER, 65,536클럭 넘으면 워커 리셋 + TIMEOUT = 1 + CLUSTER 이벤트(부분 결과 안 씀). GATHER: 워커 리셋, Local[k] 0x380+j → shared 0x380 + 16k + j (j = 0-15). 끝나면 DONE = 1, CLUSTER 이벤트. CC_STAT: LOADED, BUSY(IDLE 이 아님), DONE, TIMEOUT. DONE/TIMEOUT 은 1 쓰면 해제.
 - worker_node: CPU + Local SRAM(1024). `wrst_n = 0` 이면 Local SRAM 포트는 CC, 1 이면 CPU. CPU irq = 0. `done_wr` = CPU 가 0x3FF 에 쓰는 클럭.
+
+## 11. 테스트 작성 중 겪은 문제
+
+- tb 의 `check(input bit cond)` 에 `stat() & 4'b0010` 같은 다비트 값을 넘기면 LSB 만 남아 항상 0 이 된다. `!= 0` 으로 비교해서 넘길 것.
+- SV function 안에는 `#1` 같은 지연을 쓸 수 없다. 조합 출력을 읽는 함수는 주소를 미리 고정해 두거나 task 로.
+- 레지스터 쓰기 task 가 끝난 직후 같은 시각에 조합 읽기 결과를 보면 이전 값이 보인다. 쓰기 task 끝에 `#1`.
+- 한 클럭 이벤트 펄스(evt_*)는 BUSY 가 내려가는 에지에 세워지고 다음 에지에야 셀 수 있다. 대기 루프 뒤에 한 클럭 더 기다린 다음 검사.
+- `LIM 0` 이면 addr = 0 이라 `BNEZ addr, addr` 는 분기하지 않는다. 0x000 에 둔 루프의 무조건 분기에 쓰면 빠져나간다 — 루프는 0 이 아닌 주소에 둘 것. (tb_cc 의 TIMEOUT 펌웨어가 이 때문에 4,096번마다 빠져나가 DONE 을 썼다.)
+- 보드 단위 테스트: `verif/board/run_board_tests.py` (intc, gpio, arb, sbc, dma, cc). tb 는 명세(10절)만 보고 작성했다. tb_cc 는 실제 CPU 4개가 테스트용 Worker Firmware(`verif/board/fw/`)를 실행한다.

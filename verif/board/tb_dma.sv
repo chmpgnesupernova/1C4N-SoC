@@ -43,6 +43,7 @@ module tb_dma;
     task automatic wait_dma();
         int t = 0;
         while (stat() & 4'b0010) begin @(negedge clk); t++; if (t > 2000) break; end
+        @(negedge clk);
     endtask
 
     initial begin
@@ -68,7 +69,7 @@ module tb_dma;
         // valid transfer with stalls
         stall_en = 1; n_writes = 0;
         wr(DMA_DST, 12'h340);
-        check(stat() & 4'b0010, "BUSY after DMA_DST");
+        check((stat() & 4'b0010) != 0, "BUSY after DMA_DST");
         // a new frame during the transfer is dropped (OVF)
         frame(128, 8'h40);
         wait_dma();
