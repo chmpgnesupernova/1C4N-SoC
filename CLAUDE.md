@@ -102,5 +102,7 @@
 ## 8. 작업 환경
 
 - 클라우드 작업 공간에는 Verilator, iverilog, Questa 가 없고 패키지 설치가 막혀 있다. 시뮬레이션은 서버에서.
+- 브랜치: 개발은 `dev` 에서 하고, 단계마다 사용자가 `main` 으로 머지한다. 작업 시작 전 `origin/main` 변경(사용자가 main 에서 직접 고친 README 등)을 `dev` 에 머지해 둔다.
+- shallow clone 의 fetch refspec 이 main 만 가리켜서 `origin/dev` 가 안 생긴 적이 있다. `git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'` 로 해결.
 - PR 생성: `gh pr create` 는 GraphQL 이 막혀 실패한다. `gh api repos/chmpgnesupernova/1c4n-soc/pulls -f title=... -f head=... -f base=main -f body=...` 사용.
 - push: `git -c push.negotiate=true push` (shallow clone).
