@@ -2,3 +2,4 @@
 run soc_map   python3 sw/map/gen_map.py --check
 run cpu       python3 verif/cpu/run_cpu_tests.py --random 300
 run board     python3 verif/board/run_board_tests.py
+run soc       python3 verif/soc/run_soc_tests.py

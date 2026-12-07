@@ -148,6 +148,13 @@ class Cpu:
             return False
 
         fetch = start + n - 1
+        if getattr(self.bus, "reset_req", False):
+            # Host reset pulse (BOOT_CTRL 1->0) during this instruction's fetch
+            # cycle: the next cycle runs the empty instruction, then 0x000.
+            self.bus.reset_req = False
+            self._log(start, pc, ins, "RESET")
+            self.pc, self.ie, self.cycle = 0, 0, start + n + 1
+            return True
         if self.irq(fetch) and ie_eff:
             self.r[11] = nxt
             nxt = 0x004
