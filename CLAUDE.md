@@ -184,4 +184,14 @@
 ## 13. 진행 상황
 
 - 완료: 도구(gen_map, asm, iss, mkflash, board_model), CPU 수정 + 비교 시험, 보드 RTL 전체 + 모듈 시험 6개, 부트로더, Host Firmware, 보드 스모크 시험(RTL).
-- 남음: CNN 어플리케이션(학습, 양자화, Worker Firmware, golden), 보드 시험에 실제 CNN, 오류 시나리오 시험, SVA(bind), UVM 환경, README 갱신, CPU 합성.
+- 진행 중 (커밋 전): CNN 어플리케이션. `sw/app/dataset.py`(sklearn digits 8x8 → 32x32 binary, 증강), `train.py`(numpy, 실수 정확도 약 0.96), `golden.py`(펌웨어와 비트 단위로 같은 정수 모델), `quantize.py`(정수화 + `weights.inc`, `user_data.s` 생성), `sw/worker/worker_fw.s`(작성 완료, 아직 어셈블/시험 전), `verif/app/run_app_tests.py`(ISS 워커 vs golden).
+- 다음 할 일: quantize 실행 → worker_fw 어셈블(코드 < 0x144 확인) → run_app_tests 로 디버그 → 보드 시험(smoke.py)에 실제 CNN(user_data.s, worker_fw.s) 연결 → CI.
+- 남음: 오류 시나리오 시험, SVA(bind), UVM 환경, README 갱신, CPU 합성.
+
+## 14. CNN 구조 (어플리케이션)
+
+- 데이터: 네트워크가 없어 scikit-learn digits(1,797장, 8x8)를 bilinear 로 32x32 로 키워 임계값 6 으로 이진화. 학습용은 크기 0.8-1.1, 이동 ±3, 임계값 4-8 로 4배 증강. 시험 359장.
+- 구조: 합성곱 3x3 stride 2 valid 필터 4개(워커 k = 필터 k) → 15x15 ReLU → 5x5 합 pooling → 필터당 특징 9개 → FC 36→10. 워커가 자기 필터의 FC 부분(9x10)까지 계산해 클래스 점수 10개를 내고 Host 가 합 + bias + argmax.
+- 정수화: 합성곱 가중치 ±8, 특징 = min(pool >> SHIFT, 31), FC ±15. pooling 합이 2047 을 넘지 않게 합성곱 범위를 작게 잡았다.
+- Worker Local SRAM: 코드 0x000-0x143, PTAB 0x144(워커별 블록 주소), 가중치 0x148-0x2FF(워커 4 x 110: conv 9, bias 1, FC 25블록 x 4), 작업 영역 0x390-0x3DE.
+- 합성곱 계산: 커널 행별 3픽셀 패턴 표 T_r[8] 을 실행 시작 때 만들고, 묶음 워드에서 창 4개의 패턴을 시프트/뺄셈으로 구한다(AND 가 없어서). 예상 실행 시간 약 2-3만 클럭.

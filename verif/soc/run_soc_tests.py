@@ -27,20 +27,33 @@ def build():
     return obj / "Vtb"
 
 
+CASES = [  # (이름, smoke.py 인자, 최대 클럭)
+    ("test", ["--app", "test"], 200000),
+    ("cnn", ["--app", "cnn", "--gap", "45000"], 600000),
+]
+
+
 def main():
-    r = subprocess.run([sys.executable, str(ROOT / "verif/soc/smoke.py")], cwd=ROOT)
-    if r.returncode:
-        sys.exit("board model smoke failed")
     vtb = build()
-    args = [f"+BOOTROM={BUILD / 'boot.hex'}", f"+FLASH={BUILD / 'flash.hex'}",
-            f"+FRAMES={BUILD / 'frames.txt'}", f"+EXPECT={BUILD / 'expected.txt'}"]
-    r = subprocess.run([str(vtb)] + args, cwd=ROOT, capture_output=True, text=True, timeout=1200)
-    out = r.stdout + r.stderr
-    (BUILD / "sim.log").write_text(out)
-    print(out[-4000:])
-    ok = r.returncode == 0 and "PASS soc" in out
-    print("soc smoke " + ("passed" if ok else "FAILED"))
-    sys.exit(0 if ok else 1)
+    fails = 0
+    for name, sargs, maxcyc in CASES:
+        r = subprocess.run([sys.executable, str(ROOT / "verif/soc/smoke.py")] + sargs, cwd=ROOT)
+        if r.returncode:
+            print(f"FAIL {name}: board model")
+            fails += 1
+            continue
+        d = BUILD / name
+        args = [f"+BOOTROM={d / 'boot.hex'}", f"+FLASH={d / 'flash.hex'}",
+                f"+FRAMES={d / 'frames.txt'}", f"+EXPECT={d / 'expected.txt'}", f"+MAXCYC={maxcyc}"]
+        r = subprocess.run([str(vtb)] + args, cwd=ROOT, capture_output=True, text=True, timeout=1800)
+        out = r.stdout + r.stderr
+        (d / "sim.log").write_text(out)
+        ok = r.returncode == 0 and "PASS soc" in out
+        print(f"{'PASS' if ok else 'FAIL'} {name}")
+        print(out[-2500:] if not ok else "\n".join(l for l in out.splitlines() if "GPIO_OUT" in l or "boot" in l))
+        fails += not ok
+    print(f"{len(CASES) - fails}/{len(CASES)} soc tests passed")
+    sys.exit(1 if fails else 0)
 
 
 if __name__ == "__main__":
