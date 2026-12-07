@@ -54,35 +54,6 @@ board/                          시스템 RTL
     flash.sv                    4,096 × 12-bit Flash
     boot_rom.sv                 Boot ROM
   soc_top.sv                    보드 top
-
-verif/                          검증 (UVM + Verilator)
-  cpu/
-    tb_cpu_random.sv            랜덤 명령어 실행, ISS 결과 비교
-  uvm/
-    soc_tb_top.sv               UVM top, DUT 연결
-    agents/
-      cam_agent.sv              카메라 driver, monitor
-      gpio_agent.sv             RUN 스위치 driver, GPIO_OUT monitor
-      bus_monitor.sv            Host 버스, Shared RAM 포트 감시
-    env/
-      soc_env.sv                env
-      soc_scoreboard.sv         결과 비교
-      soc_ref_model.sv          정수 CNN 기준 모델
-      soc_coverage.sv           functional coverage
-    seq/
-      soc_seq_lib.sv            랜덤 프레임, 프레임 간격, RUN 토글
-    tests/
-      soc_test_lib.sv           정상, 오류 시나리오 test
-  sva/
-    cpu_sva.sv                  Interrupt 진입, IE
-    sbc_sva.sv                  중재, BUS_ERR
-    intc_sva.sv                 대기, 우선순위
-    dma_sva.sv                  FULL, BUSY, OVF, ERR
-    cc_sva.sv                   상태 전이, TIMEOUT
-    sva_bind.sv                 RTL 에 bind
-  sim/
-    Makefile                    Verilator 빌드, 실행
-    soc.f                       파일 목록
 ```
 
 ## 3. Software
@@ -113,4 +84,37 @@ sw/
   build/
     boot_rom.hex                Boot ROM 이미지
     flash.hex                   Flash 이미지
+```
+
+## 4. Verification
+
+```
+verif/                          검증 (UVM + Verilator)
+  cpu/
+    tb_cpu_random.sv            랜덤 명령어 실행, ISS 결과 비교
+  uvm/
+    soc_tb_top.sv               UVM top, DUT 연결
+    agents/
+      cam_agent.sv              카메라 driver, monitor
+      gpio_agent.sv             RUN 스위치 driver, GPIO_OUT monitor
+      bus_monitor.sv            Host 버스, Shared RAM 포트 감시
+    env/
+      soc_env.sv                env
+      soc_scoreboard.sv         결과 비교
+      soc_ref_model.sv          정수 CNN 기준 모델
+      soc_coverage.sv           functional coverage
+    seq/
+      soc_seq_lib.sv            랜덤 프레임, 프레임 간격, RUN 토글
+    tests/
+      soc_test_lib.sv           정상, 오류 시나리오 test
+  sva/
+    cpu_sva.sv                  Interrupt 진입, IE
+    sbc_sva.sv                  중재, BUS_ERR
+    intc_sva.sv                 대기, 우선순위
+    dma_sva.sv                  FULL, BUSY, OVF, ERR
+    cc_sva.sv                   상태 전이, TIMEOUT
+    sva_bind.sv                 RTL 에 bind
+  sim/
+    Makefile                    Verilator 빌드, 실행
+    soc.f                       파일 목록
 ```
