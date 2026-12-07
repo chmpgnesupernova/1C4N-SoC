@@ -45,7 +45,7 @@ module tb_cc;
 
     task automatic wr(input logic [11:0] a, input logic [11:0] d);
         @(negedge clk); reg_addr = a[9:0]; reg_we = 1; reg_wdata = d;
-        @(negedge clk); reg_we = 0; reg_addr = CC_STAT[9:0];
+        @(negedge clk); reg_we = 0; reg_addr = CC_STAT[9:0]; #1;
     endtask
     function automatic logic [3:0] stat(); return reg_rdata[3:0]; endfunction
     task automatic wait_idle(input int limit);

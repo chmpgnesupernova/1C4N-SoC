@@ -9,7 +9,7 @@ run() {  # run <이름> <명령...>
   if "$@" > "build/logs/$name.log" 2>&1; then
     echo "PASS $name: $(tail -n 1 "build/logs/$name.log")"
   else
-    echo "FAIL $name"; tail -n 40 "build/logs/$name.log"; fail=1
+    echo "FAIL $name"; grep -v "^\[FAIL\].*partial worker" "build/logs/$name.log" | head -n 200; fail=1
   fi
 }
 [[ -f scripts/ci_steps.sh ]] && source scripts/ci_steps.sh

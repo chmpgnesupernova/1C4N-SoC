@@ -40,7 +40,7 @@ def run(name):
     out = r.stdout + r.stderr
     (BUILD / f"{name}_sim.log").write_text(out)
     ok = r.returncode == 0 and f"PASS {name}" in out
-    return ok, "" if ok else out[-2500:]
+    return ok, "" if ok else out[:4000]
 
 
 def main():
@@ -52,7 +52,7 @@ def main():
         ok, why = run(n)
         print(("PASS " if ok else "FAIL ") + n)
         if not ok:
-            print(why)
+            print(why[-6000:])
             fails.append(n)
     print(f"{len(names) - len(fails)}/{len(names)} board tests passed")
     sys.exit(1 if fails else 0)

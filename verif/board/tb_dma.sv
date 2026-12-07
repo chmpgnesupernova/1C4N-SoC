@@ -25,7 +25,7 @@ module tb_dma;
 
     task automatic wr(input logic [11:0] a, input logic [11:0] d);
         @(negedge clk); reg_addr = a[9:0]; reg_we = 1; reg_wdata = d;
-        @(negedge clk); reg_we = 0; reg_addr = DMA_STAT[9:0];
+        @(negedge clk); reg_we = 0; reg_addr = DMA_STAT[9:0]; #1;
     endtask
     // reg_addr rests on DMA_STAT, so reg_rdata always shows the status.
     function automatic logic [3:0] stat();
