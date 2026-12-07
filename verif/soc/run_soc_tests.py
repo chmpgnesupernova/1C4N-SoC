@@ -14,13 +14,17 @@ BOARD = ["board/bus/shared_arb.sv", "board/bus/sys_bus_ctrl.sv", "board/periph/i
          "board/worker/worker_node.sv", "board/host/host_block.sv", "board/soc_top.sv"]
 
 
+SVA = ["verif/sva/cpu_sva.sv", "verif/sva/sbc_sva.sv", "verif/sva/intc_sva.sv",
+       "verif/sva/dma_sva.sv", "verif/sva/cc_sva.sv", "verif/sva/sva_bind.sv"]
+
+
 def build():
     BUILD.mkdir(parents=True, exist_ok=True)
     obj = BUILD / "obj"
-    cmd = ["verilator", "--binary", "--timing", "--timescale", "1ns/1ps", "-Wno-fatal",
+    cmd = ["verilator", "--binary", "--timing", "--assert", "--timescale", "1ns/1ps", "-Wno-fatal",
            "-Wno-lint", "-Wno-style", "-Wno-MULTIDRIVEN", "--top-module", "tb_soc",
            "--Mdir", str(obj), "-o", "Vtb"]
-    cmd += [str(ROOT / s) for s in PKG + CPU + MEM + BOARD] + [str(ROOT / "verif/soc/tb_soc.sv")]
+    cmd += [str(ROOT / s) for s in PKG + CPU + MEM + BOARD + SVA] + [str(ROOT / "verif/soc/tb_soc.sv")]
     r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     (BUILD / "build.log").write_text(r.stdout + r.stderr)
     if r.returncode:
