@@ -1,4 +1,5 @@
 # 1C4N-SoC
+<img width="1280" height="720" alt="슬라이드1" src="https://github.com/user-attachments/assets/4047f8eb-d074-4c67-91b7-5e6923bc0e4d" />
 
 ## 1. System Overview
 
