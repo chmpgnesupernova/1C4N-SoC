@@ -77,6 +77,7 @@ class Cpu:
         self.writes = []     # (cycle, addr, data)
         self.trace = None
         self.irq_taken = []  # 진입 클럭
+        self.max_cycle = None  # WFI 가 이 클럭까지 깨지 않으면 멈춤
 
     # 레지스터
     def rd(self, i):
@@ -138,6 +139,9 @@ class Cpu:
                 t = start
                 while not self.irq(t):
                     t += 1
+                    if self.max_cycle is not None and t >= self.max_cycle:
+                        self.cycle = t          # 시뮬레이션 끝까지 잠든 채로 멈춤
+                        return False
                     if t - start > 10_000_000:
                         raise RuntimeError("WFI 대기 한도 초과")
                 n = t - start + 1

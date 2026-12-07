@@ -86,16 +86,25 @@ class Board:
         if cycle < self.now:
             return
         self.now = cycle
-        while self.frames and self.frames[0][0] <= cycle:
-            c, words = self.frames.pop(0)
-            if self.full:
-                self.ovf = 1
-                self.log.append((c, "frame dropped (OVF)"))
-            else:
-                self.buf = list(words)
-                self.full = 1
-                self.pending[0] = 1
-                self.log.append((c, "frame captured"))
+        # 카메라: vsync 는 캡처 끝(c) 130 클럭 전. vsync 때 버퍼가 차 있으면 그 프레임은 버림(OVF).
+        while self.frames and self.frames[0][0] - 130 <= cycle:
+            c, words = self.frames[0]
+            if not getattr(self, "_capturing", False):
+                self._dma_settle(c - 130)
+                if self.full:
+                    self.ovf = 1
+                    self.frames.pop(0)
+                    self.log.append((c - 130, "frame dropped (OVF)"))
+                    continue
+                self._capturing = True
+            if c > cycle:
+                break
+            self.frames.pop(0)
+            self._capturing = False
+            self.buf = list(words)
+            self.full = 1
+            self.pending[0] = 1
+            self.log.append((c, "frame captured"))
         if self.dma_done_at is not None and self.dma_done_at <= cycle:
             for i, w in enumerate(self.buf):
                 self.shared[self.dma_dst + i] = w & 0xFF
@@ -119,6 +128,16 @@ class Board:
                 self.cc_timeout = 1
                 self.pending[2] = 1
             self.log.append((c, f"CC {kind} end"))
+
+    def _dma_settle(self, cycle):
+        """vsync 시점 전에 끝나는 DMA 전송을 먼저 반영."""
+        if self.dma_done_at is not None and self.dma_done_at <= cycle:
+            for i, w in enumerate(self.buf):
+                self.shared[self.dma_dst + i] = w & 0xFF
+            self.full = self.busy = 0
+            self.pending[1] = 1
+            self.log.append((self.dma_done_at, "DMA done"))
+            self.dma_done_at = None
 
     def irq(self, cycle):
         self.advance(cycle)

@@ -32,6 +32,7 @@ CASES = [  # (이름, smoke.py 인자, 최대 클럭)
     ("test", ["--app", "test"], 200000),
     ("cnn", ["--app", "cnn", "--gap", "45000"], 600000),
 ]
+SCENARIOS = ["drop", "run0", "timeout", "post", "buserr"]
 
 
 def main():
@@ -53,7 +54,25 @@ def main():
         print(f"{'PASS' if ok else 'FAIL'} {name}")
         print(out[-2500:] if not ok else "\n".join(l for l in out.splitlines() if "GPIO_OUT" in l or "boot" in l))
         fails += not ok
-    print(f"{len(CASES) - fails}/{len(CASES)} soc tests passed")
+    r = subprocess.run([sys.executable, str(ROOT / "verif/soc/scenarios.py")], cwd=ROOT)
+    if r.returncode:
+        print("FAIL scenarios: board model")
+        fails += 1
+    for name in SCENARIOS:
+        d = BUILD / name
+        args = [f"+BOOTROM={d / 'boot.hex'}", f"+FLASH={d / 'flash.hex'}", f"+FRAMES={d / 'frames.txt'}",
+                f"+EXPECT={d / 'expected.txt'}", f"+CHECKS={d / 'checks.txt'}", "+MAXCYC=200000"]
+        args += (d / "args.txt").read_text().split()
+        r = subprocess.run([str(vtb)] + args, cwd=ROOT, capture_output=True, text=True, timeout=1800)
+        out = r.stdout + r.stderr
+        (d / "sim.log").write_text(out)
+        ok = r.returncode == 0 and "PASS soc" in out
+        print(f"{'PASS' if ok else 'FAIL'} {name}")
+        if not ok:
+            print(out[-2500:])
+        fails += not ok
+    total = len(CASES) + len(SCENARIOS)
+    print(f"{total - fails}/{total} soc tests passed")
     sys.exit(1 if fails else 0)
 
 

@@ -4,6 +4,8 @@
 //   +EXPECT=<file>  GPIO_OUT 에 써질 값 목록 (순서대로)
 //   +RUN=<0|1>      GPIO_IN[0] (기본 1)
 //   +MAXCYC=<n>
+//   +ENDCYC=<n>     이 클럭에서 끝내고 출력 개수와 +CHECKS 를 확인 (없으면 기대 출력을 다 받으면 끝)
+//   +CHECKS=<file>  "S <addr> <val>" Shared RAM, "OVF|DMAERR|BUSERR|CCTIMEOUT <val>" (16진)
 `timescale 1ns/1ps
 module tb_soc;
     logic clk = 0, rst_n = 0;
@@ -14,6 +16,8 @@ module tb_soc;
 
     soc_top dut (.*);
 
+    int endcyc = 0;
+    string cf;
     int cyc = 0, maxcyc = 400000, n_frames = 0, n_exp = 0, n_got = 0, errors = 0, run_sw = 1;
     int fr_cycle [0:63];
     logic [7:0] fr_word [0:63][0:127];
@@ -26,6 +30,7 @@ module tb_soc;
         if (!$value$plusargs("EXPECT=%s", ef)) $fatal(1, "+EXPECT missing");
         void'($value$plusargs("MAXCYC=%d", maxcyc));
         void'($value$plusargs("RUN=%d", run_sw));
+        void'($value$plusargs("ENDCYC=%d", endcyc));
         fd = $fopen(ff, "r");
         while (!$feof(fd)) begin
             r = $fscanf(fd, "%d", c);
@@ -76,7 +81,7 @@ module tb_soc;
         end else
             $display("[tb_soc] cycle %0d: GPIO_OUT #%0d = %03h", cyc, n_got, v);
         n_got++;
-        if (n_got == n_exp) begin
+        if (n_got == n_exp && endcyc == 0) begin
             repeat (2000) @(posedge clk);   // no extra writes afterwards
             if (errors == 0) $display("PASS soc");
             else $fatal(1, "FAIL soc: %0d errors", errors);
@@ -87,6 +92,45 @@ module tb_soc;
     // boot progress
     always @(posedge clk) if (rst_n && dut.u_sbc.host_rst)
         $display("[tb_soc] cycle %0d: boot done, Host Firmware starts", cyc);
+
+    // 정해진 클럭에서 끝내고 상태 확인
+    always @(posedge clk) if (endcyc != 0 && cyc == endcyc) begin
+        int fd, r, a, v;
+        string name;
+        if (n_got != n_exp) begin
+            errors++; $display("[FAIL] %0d GPIO outputs, expected %0d", n_got, n_exp);
+        end
+        if ($value$plusargs("CHECKS=%s", cf)) begin
+            fd = $fopen(cf, "r");
+            while (!$feof(fd)) begin
+                r = $fscanf(fd, "%s", name);
+                if (r != 1) break;
+                if (name == "S") begin
+                    r = $fscanf(fd, "%h %h", a, v);
+                    if (dut.u_shared.mem[a] !== v[11:0]) begin
+                        errors++; $display("[FAIL] shared[%03h] = %03h, expected %03h", a, dut.u_shared.mem[a], v);
+                    end else $display("[tb_soc] shared[%03h] = %03h", a, v);
+                end else begin
+                    logic got;
+                    r = $fscanf(fd, "%h", v);
+                    case (name)
+                        "OVF":       got = dut.u_dma.ovf;
+                        "DMAERR":    got = dut.u_dma.err;
+                        "BUSERR":    got = dut.u_sbc.bus_err;
+                        "CCTIMEOUT": got = dut.u_cc.timeout_bit;
+                        default: begin got = 1'bx; $display("[FAIL] unknown check %s", name); end
+                    endcase
+                    if (got !== v[0]) begin
+                        errors++; $display("[FAIL] %s = %b, expected %0d", name, got, v);
+                    end else $display("[tb_soc] %s = %0d", name, v);
+                end
+            end
+            $fclose(fd);
+        end
+        if (errors == 0) $display("PASS soc");
+        else $fatal(1, "FAIL soc: %0d errors", errors);
+        $finish;
+    end
 
     always @(posedge clk) if (cyc >= maxcyc) begin
         $display("[FAIL] timeout at cycle %0d: %0d/%0d outputs", cyc, n_got, n_exp);
