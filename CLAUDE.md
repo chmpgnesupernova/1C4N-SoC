@@ -201,3 +201,4 @@
 - 정수화: 합성곱 가중치 ±8, 특징 = min(pool >> SHIFT, 31), FC ±15. pooling 합이 2047 을 넘지 않게 합성곱 범위를 작게 잡았다.
 - Worker Local SRAM: 코드 0x000-0x143, PTAB 0x144(워커별 블록 주소), 가중치 0x148-0x2FF(워커 4 x 110: conv 9, bias 1, FC 25블록 x 4), 작업 영역 0x390-0x3DE.
 - 합성곱 계산: 커널 행별 3픽셀 패턴 표 T_r[8] 을 실행 시작 때 만들고, 묶음 워드에서 창 4개의 패턴을 시프트/뺄셈으로 구한다(AND 가 없어서). 예상 실행 시간 약 2-3만 클럭.
+- CI uvm job: 캐시된 Verilator 는 빌드 때 ccache 를 찾아 설정되므로, 캐시 적중 시에도 ccache 를 설치해야 한다 (없으면 verilated 빌드가 'ccache: not found').
