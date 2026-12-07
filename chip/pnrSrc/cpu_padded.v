@@ -4,7 +4,7 @@ module cpu_padded (
     inout   [11:0] data_bus,
     output  [9:0]  sram_adder,
     output         memwrite,
-    output         inout_sw
+    input          irq
 );
     // input       VDD,VSS;
    
@@ -13,14 +13,14 @@ module cpu_padded (
    wire clk_int, rst_n_int;
    wire [11:0] data_in, data_out;
    wire [9:0] sram_adder_int;
-   wire inout_sw_int;
+   wire irq_int;
    wire memwrite_int;
 
    top_cpu_synth i0 (
        .clk(clk_int), .rst_n(rst_n_int),
        .data_in(data_in), .data_out(data_out),
        .sram_addr(sram_adder_int), .memwrite(memwrite_int),
-       .inout_sw(inout_sw_int)
+       .irq(irq_int)
    );
 
     POB4 u_pad_memwrite (
@@ -30,9 +30,9 @@ module cpu_padded (
         .VSS (VSS)
     );
 
-    POB4 u_pad_inout_sw (
-        .PAD (inout_sw),         
-        .A   (inout_sw_int),   
+    PIC u_pad_irq (
+        .PAD (irq),
+        .Y   (irq_int),
         .VDD (VDD),
         .VSS (VSS)
     );
@@ -111,7 +111,7 @@ module cpu_padded (
         .PAD(data_bus[0]),       // 칩 밖으로 나가는 실제 물리적 핀 (inout)
         .A(data_out[0]),     // 코어에서 패드로 나가는 출력 데이터
         .Y(data_in[0]),     // 패드에서 코어로 들어오는 입력 데이터
-        .OE(inout_sw_int),       // 1일 때 출력 활성화 (active high)
+        .OE(memwrite_int),       // 쓰기 클럭에만 칩이 버스를 구동
         .VDD(VDD), 
         .VSS(VSS)
     );
@@ -120,7 +120,7 @@ module cpu_padded (
         .PAD(data_bus[1]),       // 칩 밖으로 나가는 실제 물리적 핀 (inout)
         .A(data_out[1]),     // 코어에서 패드로 나가는 출력 데이터
         .Y(data_in[1]),     // 패드에서 코어로 들어오는 입력 데이터
-        .OE(inout_sw_int),       // 1일 때 출력 활성화 (active high)
+        .OE(memwrite_int),       // 쓰기 클럭에만 칩이 버스를 구동
         .VDD(VDD), 
         .VSS(VSS)
     );
@@ -129,7 +129,7 @@ module cpu_padded (
         .PAD(data_bus[2]),       // 칩 밖으로 나가는 실제 물리적 핀 (inout)
         .A(data_out[2]),     // 코어에서 패드로 나가는 출력 데이터
         .Y(data_in[2]),     // 패드에서 코어로 들어오는 입력 데이터
-        .OE(inout_sw_int),       // 1일 때 출력 활성화 (active high)
+        .OE(memwrite_int),       // 쓰기 클럭에만 칩이 버스를 구동
         .VDD(VDD), 
         .VSS(VSS)
     );
@@ -138,7 +138,7 @@ module cpu_padded (
         .PAD(data_bus[3]),       // 칩 밖으로 나가는 실제 물리적 핀 (inout)
         .A(data_out[3]),     // 코어에서 패드로 나가는 출력 데이터
         .Y(data_in[3]),     // 패드에서 코어로 들어오는 입력 데이터
-        .OE(inout_sw_int),       // 1일 때 출력 활성화 (active high)
+        .OE(memwrite_int),       // 쓰기 클럭에만 칩이 버스를 구동
         .VDD(VDD), 
         .VSS(VSS)
     );
@@ -147,7 +147,7 @@ module cpu_padded (
         .PAD(data_bus[4]),       // 칩 밖으로 나가는 실제 물리적 핀 (inout)
         .A(data_out[4]),     // 코어에서 패드로 나가는 출력 데이터
         .Y(data_in[4]),     // 패드에서 코어로 들어오는 입력 데이터
-        .OE(inout_sw_int),       // 1일 때 출력 활성화 (active high)
+        .OE(memwrite_int),       // 쓰기 클럭에만 칩이 버스를 구동
         .VDD(VDD), 
         .VSS(VSS)
     );
@@ -156,7 +156,7 @@ module cpu_padded (
         .PAD(data_bus[5]),       // 칩 밖으로 나가는 실제 물리적 핀 (inout)
         .A(data_out[5]),     // 코어에서 패드로 나가는 출력 데이터
         .Y(data_in[5]),     // 패드에서 코어로 들어오는 입력 데이터
-        .OE(inout_sw_int),       // 1일 때 출력 활성화 (active high)
+        .OE(memwrite_int),       // 쓰기 클럭에만 칩이 버스를 구동
         .VDD(VDD), 
         .VSS(VSS)
     );
@@ -165,7 +165,7 @@ module cpu_padded (
         .PAD(data_bus[6]),       // 칩 밖으로 나가는 실제 물리적 핀 (inout)
         .A(data_out[6]),     // 코어에서 패드로 나가는 출력 데이터
         .Y(data_in[6]),     // 패드에서 코어로 들어오는 입력 데이터
-        .OE(inout_sw_int),       // 1일 때 출력 활성화 (active high)
+        .OE(memwrite_int),       // 쓰기 클럭에만 칩이 버스를 구동
         .VDD(VDD), 
         .VSS(VSS)
     );
@@ -174,7 +174,7 @@ module cpu_padded (
         .PAD(data_bus[7]),       // 칩 밖으로 나가는 실제 물리적 핀 (inout)
         .A(data_out[7]),     // 코어에서 패드로 나가는 출력 데이터
         .Y(data_in[7]),     // 패드에서 코어로 들어오는 입력 데이터
-        .OE(inout_sw_int),       // 1일 때 출력 활성화 (active high)
+        .OE(memwrite_int),       // 쓰기 클럭에만 칩이 버스를 구동
         .VDD(VDD), 
         .VSS(VSS)
     );
@@ -183,7 +183,7 @@ module cpu_padded (
         .PAD(data_bus[8]),       // 칩 밖으로 나가는 실제 물리적 핀 (inout)
         .A(data_out[8]),     // 코어에서 패드로 나가는 출력 데이터
         .Y(data_in[8]),     // 패드에서 코어로 들어오는 입력 데이터
-        .OE(inout_sw_int),       // 1일 때 출력 활성화 (active high)
+        .OE(memwrite_int),       // 쓰기 클럭에만 칩이 버스를 구동
         .VDD(VDD), 
         .VSS(VSS)
     );
@@ -192,7 +192,7 @@ module cpu_padded (
         .PAD(data_bus[9]),       // 칩 밖으로 나가는 실제 물리적 핀 (inout)
         .A(data_out[9]),     // 코어에서 패드로 나가는 출력 데이터
         .Y(data_in[9]),     // 패드에서 코어로 들어오는 입력 데이터
-        .OE(inout_sw_int),       // 1일 때 출력 활성화 (active high)
+        .OE(memwrite_int),       // 쓰기 클럭에만 칩이 버스를 구동
         .VDD(VDD), 
         .VSS(VSS)
     );
@@ -201,7 +201,7 @@ module cpu_padded (
         .PAD(data_bus[10]),      // 칩 밖으로 나가는 실제 물리적 핀 (inout)
         .A(data_out[10]),    // 코어에서 패드로 나가는 출력 데이터
         .Y(data_in[10]),    // 패드에서 코어로 들어오는 입력 데이터
-        .OE(inout_sw_int),       // 1일 때 출력 활성화 (active high)
+        .OE(memwrite_int),       // 쓰기 클럭에만 칩이 버스를 구동
         .VDD(VDD), 
         .VSS(VSS)
     );
@@ -210,7 +210,7 @@ module cpu_padded (
         .PAD(data_bus[11]),      // 칩 밖으로 나가는 실제 물리적 핀 (inout)
         .A(data_out[11]),    // 코어에서 패드로 나가는 출력 데이터
         .Y(data_in[11]),    // 패드에서 코어로 들어오는 입력 데이터
-        .OE(inout_sw_int),       // 1일 때 출력 활성화 (active high)
+        .OE(memwrite_int),       // 쓰기 클럭에만 칩이 버스를 구동
         .VDD(VDD), 
         .VSS(VSS)
     );

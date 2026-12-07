@@ -14,26 +14,27 @@ interface top_if
     
     wire bus_t      data_bus;
     sram_addr_t     sram_addr;
-    logic           inout_sw;           // 인아웃 동기화 선
+    logic           irq;                // 인터럽트 요청 (CPU 입력)
     logic           memwrite;
 
     modport CPU_if (
         inout data_bus,
         output sram_addr,
-        output inout_sw, memwrite
+        output memwrite,
+        input  irq
     );
 
     modport SRAM_if (
         inout data_bus,
         input sram_addr,
-        input inout_sw, memwrite
+        input memwrite
     );
 
 `ifndef SYNTHESIS
 `ifndef GATE_SIM
     clocking cb_cpu @(posedge clk);
         default input #3.5ns output #0.5ns;
-        output inout_sw, memwrite;
+        output memwrite;
         output sram_addr;
         inout data_bus;
     endclocking  

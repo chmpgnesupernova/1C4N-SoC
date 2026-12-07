@@ -1,9 +1,11 @@
-// Same instruction encodings and ports as CPU_CONTROL_decode_opt.sv.
+// Decode and sequence control. opcode 9 (SYS) adds RETI, EI, DI, WFI.
 module CPU_CONTROL (
     input  logic                 rst_n, clk,
     input  top_pkg::opcode_imm_t opcode,
     input  top_pkg::mat_funct_t  mat_funct,
+    input  logic [3:0]           sys_funct,
     input  logic                 nonzero,
+    input  logic                 irq,
 
     output logic                 inout_sw,
     output logic                 memwrite,
@@ -20,7 +22,10 @@ module CPU_CONTROL (
     output logic                 Addrsrc,
     output logic                 branch,
     output logic                 instr_en,
-    output logic [3:0]           addr_offset
+    output logic [3:0]           addr_offset,
+    output logic                 is_reti,
+    output logic                 is_ei,
+    output logic                 is_di
 );
     import top_pkg::*;
 
@@ -28,7 +33,7 @@ module CPU_CONTROL (
     wire [3:0] op_bits = opcode;
     wire [2:0] func_bits = mat_funct;
 
-    logic is_general, is_mat;
+    logic is_general, is_mat, is_sys, is_wfi, wfi_stall;
     logic is_add_sub, is_scalar_mem, is_branch_addi, is_shift_lim;
     logic is_lw, is_sw, is_bnez;
     logic is_mat_arith, is_mat_load, is_mat_store, is_mat_mem, is_mat_mul;
@@ -55,8 +60,15 @@ module CPU_CONTROL (
 
     // Scalar opcodes occur in pairs. Bit 0 chooses the member of each pair.
     assign is_general    = (op_bits[3] == GENERAL);
-    // Preserve the existing 10xx MAT aliases, including 1001..1011.
-    assign is_mat        = (op_bits[3:2] == MAT[3:2]);
+    // MAT is exactly 1000 and SYS exactly 1001. 1010-1111 stall like HALT.
+    assign is_mat        = (op_bits == MAT);
+    assign is_sys        = (op_bits == SYS);
+    // SYS funct is instr[7:4]; mat_funct carries instr[6:4], bit 7 comes in separately.
+    assign is_reti       = is_sys & (sys_funct == RETI);
+    assign is_ei         = is_sys & (sys_funct == EI);
+    assign is_di         = is_sys & (sys_funct == DI);
+    assign is_wfi        = is_sys & (sys_funct == WFI);
+    assign wfi_stall     = is_wfi & ~irq;
     assign is_add_sub    = (op_bits[3:1] == ADD[3:1]);
     assign is_scalar_mem = (op_bits[3:1] == LW[3:1]);
     assign is_branch_addi = (op_bits[3:1] == BNEZ[3:1]);
@@ -85,7 +97,7 @@ module CPU_CONTROL (
     assign mat_mul_busy = is_mat_mul & ~mul_fetch_phase;
     assign mem_busy     = scalar_mem_busy | mat_mem_busy | mat_mul_busy;
     assign counting     = mem_busy | (is_mat_arith & ~(&counter_ff[1:0]));
-    assign instr_en     = (is_general | is_mat) & ~counting;
+    assign instr_en     = (is_general | is_mat | is_sys) & ~counting & ~wfi_stall;
 
     // Counter increment and register offset +1 use the very same value.
     assign count_plus1 = counter_ff + 4'd1;
@@ -146,7 +158,8 @@ module CPU_CONTROL (
     assign rdSrc     = is_lim | is_mat_sequence | is_mat_mul;
     assign rsSrc     = is_mat_arith | mul_operands;
     assign branch    = is_bnez & nonzero;
-    assign Addrsrc   = branch | mem_busy;
+    // MMULSW product phases keep PC on the bus; only its store phases use ALU.
+    assign Addrsrc   = branch | scalar_mem_busy | mat_mem_busy | mul_write;
 
     // Direct writeback selects for the masked data mux in CORE.
     assign wd_select = {is_srai, is_lim, is_load, ~(is_shift_lim | is_load)};

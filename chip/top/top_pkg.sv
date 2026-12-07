@@ -16,12 +16,13 @@ package top_pkg;
     SW      = 4'b0011,        // SW   Rd, Rs            Read the data from Rd, and store it memory from the SRAM based on the address in Rs.
        
     BNEZ    = 4'b0100,        // BNEZ Rd, Rs            If Rd != '0, jump to the address in Rs. 
-    ADDI    = 4'b0101,        // ADDI Rd, Immidiate     Add Rd data and Immidiate ranged from -8 ~ +7.
+    ADDI    = 4'b0101,        // ADDI Rd, Imm4          Add zero-extended Imm4 (0-15) to Rd.
     SRAI    = 4'b0110,        // SRAI Rd                Shift right the register data to 1 bit for the quantization.
     LIM     = 4'b0111,        // LIM Immidiate          Move the 8 bits Immidiate (00_Immidiate_00) to x10 for storing base data address.
 
 
     MAT     = 4'b1000,
+    SYS     = 4'b1001,        // RETI, EI, DI, WFI (funct in [7:4])
     HALT    = 4'b1111
   } opcode_imm_t;
  
@@ -36,6 +37,14 @@ package top_pkg;
     MSWX1   = 3'b110,           // MSWX1   Rs           Store matrix set for Rd to the address in Rs.
     MSWX2   = 3'b111            // MSWX2   Rs           Store matrix set for Rd to the address in Rs.
   } mat_funct_t;
+
+  // opcode 9 system instructions. [7:4] funct, [3:0] reserved 0000.
+  typedef enum logic [3:0] {
+    RETI    = 4'b0000,          // PC <- ira, IE <- 1
+    EI      = 4'b0001,          // IE <- 1
+    DI      = 4'b0010,          // IE <- 0
+    WFI     = 4'b0011           // stall until irq = 1
+  } sys_funct_t;
 
 
   typedef enum logic [2:0]{
