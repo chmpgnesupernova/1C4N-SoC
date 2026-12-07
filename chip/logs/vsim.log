@@ -1,0 +1,207 @@
+Reading pref.tcl
+
+# 2023.4_2
+
+# vsim -c -voptargs="+acc" -lib ./sim_lib/sp_top_cpu_lib tb_top_cpu_check -do "log -r /tb_top_cpu_check/*; run -all; quit" 
+# Start time: 19:36:50 on Dec 04,2026
+# ** Warning: (vsim-8891) All optimizations are disabled because the -novopt option is in effect. This will cause your simulation to run very slowly. If you are using this switch to preserve visibility for Debug or PLI features, please see the User's Manual section on Preserving Object Visibility with vopt. -novopt option is now deprecated and will be removed in future releases.
+# //  Questa Sim-64
+# //  Version 2023.4_2 linux_x86_64 Dec 18 2023
+# //
+# //  Copyright 1991-2023 Mentor Graphics Corporation
+# //  All Rights Reserved.
+# //
+# //  QuestaSim and its associated documentation contain trade
+# //  secrets and commercial or financial information that are the property of
+# //  Mentor Graphics Corporation and are privileged, confidential,
+# //  and exempt from disclosure under the Freedom of Information Act,
+# //  5 U.S.C. Section 552. Furthermore, this information
+# //  is prohibited from disclosure under the Trade Secrets Act,
+# //  18 U.S.C. Section 1905.
+# //
+# Loading sv_std.std
+# Loading ./sim_lib/sp_top_cpu_lib.tb_top_cpu_check
+# Loading ./sim_lib/sp_top_cpu_lib.top_pkg
+# Loading ./sim_lib/sp_top_cpu_lib.top_if
+# Loading ./sim_lib/sp_top_cpu_lib.tb_top_cpu
+# Loading ./sim_lib/sp_top_cpu_lib.top_cpu_synth
+# Loading ./sim_lib/sp_top_cpu_lib.CORE_sv_unit
+# Loading ./sim_lib/sp_top_cpu_lib.CORE
+# Loading ./sim_lib/sp_top_cpu_lib.CPU_CONTROL
+# Loading ./sim_lib/sp_top_cpu_lib.REGFILE_banked_sv_unit
+# Loading ./sim_lib/sp_top_cpu_lib.REGFILE
+# Loading ./sim_lib/sp_top_cpu_lib.ALU_CORE
+# Loading ./sim_lib/sp_top_cpu_lib.MUL
+# Loading ./sim_lib/sp_top_cpu_lib.HAX1
+# Loading ./sim_lib/sp_top_cpu_lib.FAX1
+# Loading ./sim_lib/sp_top_cpu_lib.XNOR2X1
+# Loading ./sim_lib/sp_top_cpu_lib.OR2X1
+# Loading ./sim_lib/sp_top_cpu_lib.ADDER
+# Loading ./sim_lib/sp_top_cpu_lib.Buffer_InOut
+# Loading ./sim_lib/sp_top_cpu_lib.INVX1
+# Loading ./sim_lib/sp_top_cpu_lib.TBUFX1
+# Loading ./sim_lib/sp_top_cpu_lib.SRAM
+# log -r /tb_top_cpu_check/*
+# Unknown dataset prefix: ""
+#  run -all
+# === [1] ì´ê¸° .DATA ìì­ ë¡ë ìí íì¸ ===
+# [ì ì] SRAM[100] = 00a (signed 10)
+# [ì ì] SRAM[101] = ffc (signed -4)
+# [ì ì] SRAM[102] = 006 (signed 6)
+# [ì ì] SRAM[103] = ff8 (signed -8)
+# [ì ì] SRAM[104] = 003 (signed 3)
+# [ì ì] SRAM[105] = 005 (signed 5)
+# [ì ì] SRAM[106] = ffe (signed -2)
+# [ì ì] SRAM[107] = 007 (signed 7)
+# [ì ì] SRAM[108] = 003 (signed 3)
+# [ì ì] SRAM[109] = 001 (signed 1)
+# [ì ì] SRAM[10a] = ff0 (signed -16)
+# TRACE t=250.0 ns PC=001 IR=742 addr=001 bus=29a ctrl=0 we=0 regwe=1 rd=a wd=108
+# TRACE t=305.0 ns PC=002 IR=29a addr=108 bus=003 ctrl=0 we=0 regwe=1 rd=9 wd=003
+# TRACE t=360.0 ns PC=002 IR=29a addr=002 bus=5a1 ctrl=0 we=0 regwe=0 rd=9 wd=5a1
+# TRACE t=415.0 ns PC=003 IR=5a1 addr=003 bus=21a ctrl=0 we=0 regwe=1 rd=a wd=109
+# TRACE t=470.0 ns PC=004 IR=21a addr=109 bus=001 ctrl=0 we=0 regwe=1 rd=1 wd=001
+# TRACE t=525.0 ns PC=004 IR=21a addr=004 bus=5a1 ctrl=0 we=0 regwe=0 rd=1 wd=5a1
+# TRACE t=580.0 ns PC=005 IR=5a1 addr=005 bus=22a ctrl=0 we=0 regwe=1 rd=a wd=10a
+# TRACE t=635.0 ns PC=006 IR=22a addr=10a bus=ff0 ctrl=0 we=0 regwe=1 rd=2 wd=ff0
+# TRACE t=690.0 ns PC=006 IR=22a addr=006 bus=702 ctrl=0 we=0 regwe=0 rd=2 wd=702
+# TRACE t=745.0 ns PC=007 IR=702 addr=007 bus=621 ctrl=0 we=0 regwe=1 rd=a wd=008
+# TRACE t=800.0 ns PC=008 IR=621 addr=008 bus=029 ctrl=0 we=0 regwe=1 rd=2 wd=ff8
+# TRACE t=855.0 ns PC=009 IR=029 addr=009 bus=191 ctrl=0 we=0 regwe=1 rd=2 wd=ffb
+# TRACE t=910.0 ns PC=00a IR=191 addr=00a bus=49a ctrl=0 we=0 regwe=1 rd=9 wd=002
+# TRACE t=965.0 ns PC=00b IR=49a addr=008 bus=029 ctrl=0 we=0 regwe=0 rd=9 wd=008
+# TRACE t=1020.0 ns PC=009 IR=029 addr=009 bus=191 ctrl=0 we=0 regwe=1 rd=2 wd=ffd
+# TRACE t=1075.0 ns PC=00a IR=191 addr=00a bus=49a ctrl=0 we=0 regwe=1 rd=9 wd=001
+# TRACE t=1130.0 ns PC=00b IR=49a addr=008 bus=029 ctrl=0 we=0 regwe=0 rd=9 wd=008
+# TRACE t=1185.0 ns PC=009 IR=029 addr=009 bus=191 ctrl=0 we=0 regwe=1 rd=2 wd=ffe
+# TRACE t=1240.0 ns PC=00a IR=191 addr=00a bus=49a ctrl=0 we=0 regwe=1 rd=9 wd=000
+# TRACE t=1295.0 ns PC=00b IR=49a addr=00b bus=780 ctrl=0 we=0 regwe=0 rd=9 wd=008
+# TRACE t=1350.0 ns PC=00c IR=780 addr=00c bus=32a ctrl=0 we=0 regwe=1 rd=a wd=200
+# TRACE t=1405.0 ns PC=00d IR=32a addr=200 bus=000 ctrl=0 we=0 regwe=0 rd=2 wd=200
+# TRACE t=1460.0 ns PC=00d IR=32a addr=200 bus=ffe ctrl=1 we=1 regwe=0 rd=2 wd=200
+# [ë©ëª¨ë¦¬ ì°ê¸° # 1] ìê°=1513.0 ns ì£¼ì=200 ë°ì´í°=ffe (signed -2)
+# TRACE t=1515.0 ns PC=00d IR=32a addr=00d bus=29a ctrl=0 we=0 regwe=0 rd=2 wd=200
+# TRACE t=1570.0 ns PC=00e IR=29a addr=200 bus=ffe ctrl=0 we=0 regwe=1 rd=9 wd=ffe
+# TRACE t=1625.0 ns PC=00e IR=29a addr=00e bus=090 ctrl=0 we=0 regwe=0 rd=9 wd=090
+# TRACE t=1680.0 ns PC=00f IR=090 addr=00f bus=740 ctrl=0 we=0 regwe=1 rd=9 wd=ffe
+# TRACE t=1735.0 ns PC=010 IR=740 addr=010 bus=85a ctrl=0 we=0 regwe=1 rd=a wd=100
+# TRACE t=1790.0 ns PC=011 IR=85a addr=100 bus=00a ctrl=0 we=0 regwe=1 rd=1 wd=00a
+# TRACE t=1845.0 ns PC=011 IR=85a addr=101 bus=ffc ctrl=0 we=0 regwe=1 rd=2 wd=ffc
+# TRACE t=1900.0 ns PC=011 IR=85a addr=102 bus=006 ctrl=0 we=0 regwe=1 rd=3 wd=006
+# TRACE t=1955.0 ns PC=011 IR=85a addr=103 bus=ff8 ctrl=0 we=0 regwe=1 rd=4 wd=ff8
+# TRACE t=2010.0 ns PC=011 IR=85a addr=011 bus=741 ctrl=0 we=0 regwe=0 rd=5 wd=741
+# TRACE t=2065.0 ns PC=012 IR=741 addr=012 bus=84a ctrl=0 we=0 regwe=1 rd=a wd=104
+# TRACE t=2120.0 ns PC=013 IR=84a addr=104 bus=003 ctrl=0 we=0 regwe=1 rd=5 wd=003
+# TRACE t=2175.0 ns PC=013 IR=84a addr=105 bus=005 ctrl=0 we=0 regwe=1 rd=6 wd=005
+# TRACE t=2230.0 ns PC=013 IR=84a addr=106 bus=ffe ctrl=0 we=0 regwe=1 rd=7 wd=ffe
+# TRACE t=2285.0 ns PC=013 IR=84a addr=107 bus=007 ctrl=0 we=0 regwe=1 rd=8 wd=007
+# TRACE t=2340.0 ns PC=013 IR=84a addr=013 bus=781 ctrl=0 we=0 regwe=0 rd=9 wd=781
+# TRACE t=2395.0 ns PC=014 IR=781 addr=014 bus=87a ctrl=0 we=0 regwe=1 rd=a wd=204
+# TRACE t=2450.0 ns PC=015 IR=87a addr=204 bus=000 ctrl=0 we=0 regwe=0 rd=4 wd=204
+# TRACE t=2505.0 ns PC=015 IR=87a addr=204 bus=003 ctrl=1 we=1 regwe=0 rd=5 wd=204
+# [ë©ëª¨ë¦¬ ì°ê¸° # 2] ìê°=2558.0 ns ì£¼ì=204 ë°ì´í°=003 (signed 3)
+# TRACE t=2560.0 ns PC=015 IR=87a addr=205 bus=005 ctrl=1 we=1 regwe=0 rd=6 wd=205
+# [ë©ëª¨ë¦¬ ì°ê¸° # 3] ìê°=2613.0 ns ì£¼ì=205 ë°ì´í°=005 (signed 5)
+# TRACE t=2615.0 ns PC=015 IR=87a addr=206 bus=ffe ctrl=1 we=1 regwe=0 rd=7 wd=206
+# [ë©ëª¨ë¦¬ ì°ê¸° # 4] ìê°=2668.0 ns ì£¼ì=206 ë°ì´í°=ffe (signed -2)
+# TRACE t=2670.0 ns PC=015 IR=87a addr=207 bus=007 ctrl=1 we=1 regwe=0 rd=8 wd=207
+# [ë©ëª¨ë¦¬ ì°ê¸° # 5] ìê°=2723.0 ns ì£¼ì=207 ë°ì´í°=007 (signed 7)
+# TRACE t=2725.0 ns PC=015 IR=87a addr=015 bus=800 ctrl=0 we=0 regwe=0 rd=9 wd=204
+# TRACE t=2780.0 ns PC=016 IR=800 addr=016 bus=782 ctrl=0 we=0 regwe=1 rd=1 wd=00d
+# TRACE t=2835.0 ns PC=016 IR=800 addr=016 bus=782 ctrl=0 we=0 regwe=1 rd=2 wd=001
+# TRACE t=2890.0 ns PC=016 IR=800 addr=016 bus=782 ctrl=0 we=0 regwe=1 rd=3 wd=004
+# TRACE t=2945.0 ns PC=016 IR=800 addr=016 bus=782 ctrl=0 we=0 regwe=1 rd=4 wd=fff
+# TRACE t=3000.0 ns PC=017 IR=782 addr=017 bus=86a ctrl=0 we=0 regwe=1 rd=a wd=208
+# TRACE t=3055.0 ns PC=018 IR=86a addr=208 bus=000 ctrl=0 we=0 regwe=0 rd=0 wd=208
+# TRACE t=3110.0 ns PC=018 IR=86a addr=208 bus=00d ctrl=1 we=1 regwe=0 rd=1 wd=208
+# [ë©ëª¨ë¦¬ ì°ê¸° # 6] ìê°=3163.0 ns ì£¼ì=208 ë°ì´í°=00d (signed 13)
+# TRACE t=3165.0 ns PC=018 IR=86a addr=209 bus=001 ctrl=1 we=1 regwe=0 rd=2 wd=209
+# [ë©ëª¨ë¦¬ ì°ê¸° # 7] ìê°=3218.0 ns ì£¼ì=209 ë°ì´í°=001 (signed 1)
+# TRACE t=3220.0 ns PC=018 IR=86a addr=20a bus=004 ctrl=1 we=1 regwe=0 rd=3 wd=20a
+# [ë©ëª¨ë¦¬ ì°ê¸° # 8] ìê°=3273.0 ns ì£¼ì=20a ë°ì´í°=004 (signed 4)
+# TRACE t=3275.0 ns PC=018 IR=86a addr=20b bus=fff ctrl=1 we=1 regwe=0 rd=4 wd=20b
+# [ë©ëª¨ë¦¬ ì°ê¸° # 9] ìê°=3328.0 ns ì£¼ì=20b ë°ì´í°=fff (signed -1)
+# TRACE t=3330.0 ns PC=018 IR=86a addr=018 bus=810 ctrl=0 we=0 regwe=0 rd=5 wd=208
+# TRACE t=3385.0 ns PC=019 IR=810 addr=019 bus=783 ctrl=0 we=0 regwe=1 rd=1 wd=00a
+# TRACE t=3440.0 ns PC=019 IR=810 addr=019 bus=783 ctrl=0 we=0 regwe=1 rd=2 wd=ffc
+# TRACE t=3495.0 ns PC=019 IR=810 addr=019 bus=783 ctrl=0 we=0 regwe=1 rd=3 wd=006
+# TRACE t=3550.0 ns PC=019 IR=810 addr=019 bus=783 ctrl=0 we=0 regwe=1 rd=4 wd=ff8
+# TRACE t=3605.0 ns PC=01a IR=783 addr=01a bus=86a ctrl=0 we=0 regwe=1 rd=a wd=20c
+# TRACE t=3660.0 ns PC=01b IR=86a addr=20c bus=000 ctrl=0 we=0 regwe=0 rd=0 wd=20c
+# TRACE t=3715.0 ns PC=01b IR=86a addr=20c bus=00a ctrl=1 we=1 regwe=0 rd=1 wd=20c
+# [ë©ëª¨ë¦¬ ì°ê¸° #10] ìê°=3768.0 ns ì£¼ì=20c ë°ì´í°=00a (signed 10)
+# TRACE t=3770.0 ns PC=01b IR=86a addr=20d bus=ffc ctrl=1 we=1 regwe=0 rd=2 wd=20d
+# [ë©ëª¨ë¦¬ ì°ê¸° #11] ìê°=3823.0 ns ì£¼ì=20d ë°ì´í°=ffc (signed -4)
+# TRACE t=3825.0 ns PC=01b IR=86a addr=20e bus=006 ctrl=1 we=1 regwe=0 rd=3 wd=20e
+# [ë©ëª¨ë¦¬ ì°ê¸° #12] ìê°=3878.0 ns ì£¼ì=20e ë°ì´í°=006 (signed 6)
+# TRACE t=3880.0 ns PC=01b IR=86a addr=20f bus=ff8 ctrl=1 we=1 regwe=0 rd=4 wd=20f
+# [ë©ëª¨ë¦¬ ì°ê¸° #13] ìê°=3933.0 ns ì£¼ì=20f ë°ì´í°=ff8 (signed -8)
+# TRACE t=3935.0 ns PC=01b IR=86a addr=01b bus=784 ctrl=0 we=0 regwe=0 rd=5 wd=20c
+# TRACE t=3990.0 ns PC=01c IR=784 addr=01c bus=82a ctrl=0 we=0 regwe=1 rd=a wd=210
+# TRACE t=4045.0 ns PC=01d IR=82a addr=01e bus=000 ctrl=0 we=0 regwe=0 rd=1 wd=01e
+# TRACE t=4100.0 ns PC=01d IR=82a addr=026 bus=01e ctrl=1 we=0 regwe=0 rd=2 wd=026
+# TRACE t=4155.0 ns PC=01d IR=82a addr=210 bus=026 ctrl=1 we=1 regwe=0 rd=0 wd=210
+# [ë©ëª¨ë¦¬ ì°ê¸° #14] ìê°=4208.0 ns ì£¼ì=210 ë°ì´í°=026 (signed 38)
+# TRACE t=4210.0 ns PC=01d IR=82a addr=032 bus=000 ctrl=1 we=0 regwe=0 rd=1 wd=032
+# TRACE t=4265.0 ns PC=01d IR=82a addr=016 bus=032 ctrl=1 we=0 regwe=0 rd=2 wd=016
+# TRACE t=4320.0 ns PC=01d IR=82a addr=211 bus=016 ctrl=1 we=1 regwe=0 rd=1 wd=211
+# [ë©ëª¨ë¦¬ ì°ê¸° #15] ìê°=4373.0 ns ì£¼ì=211 ë°ì´í°=016 (signed 22)
+# TRACE t=4375.0 ns PC=01d IR=82a addr=012 bus=000 ctrl=1 we=0 regwe=0 rd=3 wd=012
+# TRACE t=4430.0 ns PC=01d IR=82a addr=022 bus=012 ctrl=1 we=0 regwe=0 rd=4 wd=022
+# TRACE t=4485.0 ns PC=01d IR=82a addr=212 bus=022 ctrl=1 we=1 regwe=0 rd=2 wd=212
+# [ë©ëª¨ë¦¬ ì°ê¸° #16] ìê°=4538.0 ns ì£¼ì=212 ë°ì´í°=022 (signed 34)
+# TRACE t=4540.0 ns PC=01d IR=82a addr=01e bus=000 ctrl=1 we=0 regwe=0 rd=3 wd=01e
+# TRACE t=4595.0 ns PC=01d IR=82a addr=3e6 bus=01e ctrl=1 we=0 regwe=0 rd=4 wd=fe6
+# TRACE t=4650.0 ns PC=01d IR=82a addr=213 bus=fe6 ctrl=1 we=1 regwe=0 rd=3 wd=213
+# [ë©ëª¨ë¦¬ ì°ê¸° #17] ìê°=4703.0 ns ì£¼ì=213 ë°ì´í°=fe6 (signed -26)
+# TRACE t=4705.0 ns PC=01d IR=82a addr=01d bus=f00 ctrl=0 we=0 regwe=0 rd=c wd=xxx
+# TRACE t=4760.0 ns PC=01e IR=f00 addr=01e bus=000 ctrl=0 we=0 regwe=0 rd=0 wd=000
+# === [2] ì  ëªë ¹ì´(16ì¢) SRAM ì°ì° ê²°ê³¼ ê²ì¦ ===
+# [ì ì] SRAM[200] = ffe (signed -2)
+# [ì ì] SRAM[204] = 003 (signed 3)
+# [ì ì] SRAM[205] = 005 (signed 5)
+# [ì ì] SRAM[206] = ffe (signed -2)
+# [ì ì] SRAM[207] = 007 (signed 7)
+# [ì ì] SRAM[208] = 00d (signed 13)
+# [ì ì] SRAM[209] = 001 (signed 1)
+# [ì ì] SRAM[20a] = 004 (signed 4)
+# [ì ì] SRAM[20b] = fff (signed -1)
+# [ì ì] SRAM[20c] = 00a (signed 10)
+# [ì ì] SRAM[20d] = ffc (signed -4)
+# [ì ì] SRAM[20e] = 006 (signed 6)
+# [ì ì] SRAM[20f] = ff8 (signed -8)
+# [ì ì] SRAM[210] = 026 (signed 38)
+# [ì ì] SRAM[211] = 016 (signed 22)
+# [ì ì] SRAM[212] = 022 (signed 34)
+# [ì ì] SRAM[213] = fe6 (signed -26)
+# === [3] ìë³¸ ìë ¥ ë°ì´í°(.DATA) ë³´ì¡´ ì¬ë¶ ê²ì¬ ===
+# [ì ì] SRAM[100] = 00a (signed 10)
+# [ì ì] SRAM[101] = ffc (signed -4)
+# [ì ì] SRAM[102] = 006 (signed 6)
+# [ì ì] SRAM[103] = ff8 (signed -8)
+# [ì ì] SRAM[104] = 003 (signed 3)
+# [ì ì] SRAM[105] = 005 (signed 5)
+# [ì ì] SRAM[106] = ffe (signed -2)
+# [ì ì] SRAM[107] = 007 (signed 7)
+# [ì ì] SRAM[108] = 003 (signed 3)
+# [ì ì] SRAM[109] = 001 (signed 1)
+# [ì ì] SRAM[10a] = ff0 (signed -16)
+# === [4] ìµì¢ ë ì§ì¤í° íì¼(x1~x10) ìí ê²ì¦ ===
+# [ì ì] Reg x1 = 00a (signed 10)
+# [ì ì] Reg x2 = ffc (signed -4)
+# [ì ì] Reg x3 = 006 (signed 6)
+# [ì ì] Reg x4 = ff8 (signed -8)
+# [ì ì] Reg x5 = 003 (signed 3)
+# [ì ì] Reg x6 = 005 (signed 5)
+# [ì ì] Reg x7 = ffe (signed -2)
+# [ì ì] Reg x8 = 007 (signed 7)
+# [ì ì] Reg x9 = ffe (signed -2)
+# [ì ì] Reg x10 = 210 (signed 528)
+# [ì ì] ì´ ë©ëª¨ë¦¬ ì°ê¸° íì = 17í
+# ========================================
+#    ALL 16 ISA INSTRUCTIONS TEST PASS!   
+# ========================================
+# ** Note: $finish    : ./tb/tb_top_cpu_check.sv(281)
+#    Time: 4978500 ps  Iteration: 0  Instance: :tb_top_cpu_check
+# End time: 19:36:51 on Dec 04,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 1

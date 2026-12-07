@@ -1,0 +1,36 @@
+Report Physical info: 
+------------------------+-------------+-----------+------------
+                        |             |Area (squm)|Leakage (uW)
+------------------------+-------------+-----------+------------
+Design Name             |top_cpu_synth|           |            
+  Total Instances       |         1052|     633370|       0.192
+    Macros              |            0|          0|       0.000
+    Pads                |            0|          0|       0.000
+    Phys                |            0|          0|       0.000
+    Blackboxes          |            0|          0|       0.000
+    Cells               |         1052|     633370|       0.192
+      Buffers           |            0|          0|       0.000
+      Inverters         |          217|      49997|       0.011
+      Clock-Gates       |            0|          0|       0.000
+      Combinational     |          677|     383155|       0.116
+      Latches           |            0|          0|       0.000
+      FlipFlops         |          158|     200218|       0.065
+       Single-Bit FF    |          158|     200218|       0.065
+       Multi-Bit FF     |            0|          0|       0.000
+       Clock-Gated      |            0|           |            
+       Bits             |          158|     200218|       0.065
+         Load-Enabled   |            0|           |            
+         Clock-Gated    |            0|           |            
+  Tristate Pin Count    |            0|           |            
+Physical Info           |Placed       |           |            
+  Chip Size (mm x mm)   |1.030 x 1.080|    1112832|            
+  Fixed Cell Area       |             |          0|            
+    Phys Only           |            0|          0|            
+  Placeable Area        |             |    1112832|            
+  Movable Cell Area     |             |     633370|            
+  Utilization (%)       |           56|           |            
+  Chip Utilization (%)  |           56|           |            
+  Total Wire Length (mm)|       19.966|           |            
+  Longest Wire (mm)     |        0.538|           |            
+  Average Wire (mm)     |        0.525|           |            
+------------------------+-------------+-----------+------------

@@ -1,0 +1,40 @@
+
+
+       #############################################################
+       ##                                                         ##
+       ##               C A L I B R E    S Y S T E M              ##
+       ##                                                         ##
+       ##    C I R C U I T   E X T R A C T I O N   R E P O R T    ##
+       ##                                                         ##
+       #############################################################
+
+
+REPORT FILE NAME:         lvs.report.ext
+LAYOUT NAME:              /mnt/NewHDD/home/ddl2026/ddl2026_prj2_team8/GDS/DDL_KHU_Team08_CPU.gds ('cpu_padded')
+CREATION TIME:            Fri Nov 27 17:21:27 2026
+CURRENT DIRECTORY:        /mnt/NewHDD/home/ddl2026/ddl2026_prj2_team8/calibreLogs
+USER NAME:                ddl2026_2022104349
+CALIBRE VERSION:          v2023.4_39.23    Mon Dec 4 16:28:06 PST 2023
+
+
+
+Extraction Errors and Warnings for cell "PVDD"
+----------------------------------------------
+
+WARNING:  Short circuit - Different names on one net:
+          Net Id:  1
+          (1)  name  "VDD"  at location  (94.2,343.8)  on layer  44 "MET2TXT"
+          (2)  name  "VDD"  at location  (102.5,42.5)  on layer  42 "MET1TXT"
+          (3)  name  "VDD"  at location  (120,243.5)  on layer  46 "MET3TXT"
+          (4)  name  "VDDIO"  at location  (120,310.8)  on layer  46 "MET3TXT"
+          The name "VDD" was assigned to the net.
+
+
+Extraction Errors and Warnings for cell "cpu_padded"
+----------------------------------------------------
+
+WARNING:  Stamping conflict in SCONNECT - Multiple source nets stamp one target net.
+          Net VSS is selected for stamping.
+          Rejected nets: 1181 1182 1183 1184 1185 1186 1187 1188 1189 1190 1191 1192
+
+

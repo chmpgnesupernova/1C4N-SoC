@@ -1,0 +1,1 @@
+read_db ../output/cpu_synthDB.odb

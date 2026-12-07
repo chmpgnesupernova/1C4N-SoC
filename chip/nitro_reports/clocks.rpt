@@ -1,0 +1,27 @@
+info TA_CMDS6300: Running Multi-Core Timing Analysis using 4 CPUs.
+warning SDB77: There is no usable buffer in the library.
+warning SDB12: All usable buffers are delay buffers.
+info EXTR538: The corner slow check passed!
+info EXTR538: The corner fast check passed!
+info EXTR540: The extraction technology check passed!
+Report 'clock': Clocks
+Generated on 금 11월 27 20:10:59 2026
+  
+-------------------------------------------------------------------------------
+|                              CLOCK ATTRIBUTES                               |
+|---------+---------+------------------+------------+--------------+----------|
+|         | Period  | Waveform         | Attributes | sources      | Modes    | 
+|---------+---------+------------------+------------+--------------+----------|
+| clk_int | 65.0000 | {0.0000 32.5000} |            | u_pad_clk/Y  | default  | 
+-------------------------------------------------------------------------------
+
+
+  
+-------------------------------------------------
+|          GENERATED CLOCK ATTRIBUTES           |
+|-----------+-------------+-------------+-------|
+| MasterPin | MasterClock | GeneratedBy | Modes | 
+-------------------------------------------------
+
+
+info UI33: performed report_clock for 1 sec (CPU time: 2 sec; MEM: RSS - 335M, CVMEM - 710M, PVMEM - 831M)

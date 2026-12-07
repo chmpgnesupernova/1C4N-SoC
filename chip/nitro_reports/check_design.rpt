@@ -1,0 +1,263 @@
+info CHK10: Checking technology...
+info CHK10: Checking libraries...
+info CHK10: Checking design...
+info CHK10: Checking partition...
+info CHK10: Checking cells...
+info CHK10: Checking nets...
+info CHK10: Checking pins...
+info CHK10: Checking placement...
+  Technology offset 15000 is not equal to partition offset 11000 on MET1 layer. Use partition value.
+  Technology offset 16000 is not equal to partition offset 11000 on MET2 layer. Use partition value.
+error PG grid is not there yet.
+---------------------------------------------
+|               PG structure                |
+|--------------+----------------+-----------|
+|              | VIA1/MET1      | VIA2/MET2 | 
+|--------------+----------------+-----------|
+| Power vias   | -              | -         | 
+|--------------+----------------+-----------|
+| Power width  | 20000 (87.50%) | -         | 
+|--------------+----------------+-----------|
+| Ground vias  | -              | -         | 
+|--------------+----------------+-----------|
+| Ground width | 20000 (86.67%) | -         | 
+---------------------------------------------
+
+
+info UI33: performed Library cell PG blockage preparation for 0 sec (CPU time: 0 sec; MEM: RSS - 321M, CVMEM - 734M, PVMEM - 825M)
+info DP158: Found 864 filler cells in partition cpu_padded and they will be treated as fixed. You might want to remove them before doing detail placement.
+info Found 905 movable and 1048 fixed cells in partition cpu_padded
+info DP136: Found 0 moveable cells and 0 fixed cells to be illegal.
+info CHK10: Checking floorplan...
+------------------------------------------------------------------------------------------------------------
+|                                            Technology Errors                                             |
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| Name                 | Count | Status  | Description                                                     | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| no_parasitics        | 0     | Passed  | Layer has no corresponding parasitics data                      | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| no_ndr_vias          | 0     | Passed  | No vias at all in non default rule.                             | 
+|                      |       |         | Use default vias                                                | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| partial_ndr_vias     | 0     | Passed  | Not all layers have vias in non default rule.                   | 
+|                      |       |         | Use default vias                                                | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| duplicate_lvias      | 0     | Passed  | Duplicate name for some lib_vias in non default rule.           | 
+|                      |       |         | To avoid unpredictable results please fix the problem by        | 
+|                      |       |         | keeping unique names.                                           | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| wrong_ndr_width      | 0     | Passed  | Nondefault rule width is less then default width on the         | 
+|                      |       |         | layer                                                           | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| wrong_ndr_max_width  | 0     | Passed  | Nondefault rule width is more then 32x of default width on      | 
+|                      |       |         | the layer                                                       | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| wrong_ndr_space      | 0     | Passed  | Nondefault rule spacing is less then required spacing on        | 
+|                      |       |         | the layer                                                       | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| wrong_ndr_max_space  | 0     | Passed  | Nondefault rule spacing is more then 32x of default spacing     | 
+|                      |       |         | on the layer                                                    | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| wrong_ndr_min_layer  | 0     | Passed  | Nondefault rule min layer is higher than partition max layer    | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| wrong_ndr_max_layer  | 0     | Passed  | Nondefault rule max layer is higher than partition max layer    | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| ndr_duplicated       | 0     | Passed  | Nondefault rule has duplication in different libraries          | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| wrong_min_area       | 0     | Passed  | Min area requirement is too big                                 | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| wrong_hole_area      | 0     | Passed  | Hole area requirement is too big                                | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| wrong_mfgrid         | 0     | Passed  | Manufacturing grid is too big                                   | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| not_even_mfgrid      | 0     | Passed  | All width and spacing rules on all metal and cut layers must be | 
+|                      |       |         | an even multiple of manufacturing grid (2*N*mg)                 | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| wrong_layer_dir      | 0     | Passed  | Direction of the layer is not reversed to below layer           | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| wrong_layer_order    | 0     | Passed  | Order of layer is wrong, should be metal-cut-metal-...-metal    | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| wrong_m1_width       | 1     | Warning | Width of M1 pins is less then minimum width parameter           | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| wrong_cut_size       | 0     | Passed  | Size of cut is not defined and can't be determined              | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| wrong_cut_space      | 0     | Passed  | Space between cuts is not defined and can't be determined       | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| wrong_diff_cut_space | 0     | Passed  | Diffnet cut spacing is less then samenet cut spacing            | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| wrong_proj_cut_space | 0     | Passed  | Projection cut spacing is less to diffnet cut spacing           | 
+|----------------------+-------+---------+-----------------------------------------------------------------|
+| max_metal            | 0     | Passed  | Top metal is too wide for routing                               | 
+------------------------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------------------------------------
+|                                                    Library Errors                                                    |
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| Name                           | Count | Status  | Description                                                       | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| no_liberty_cell                | 0     | Passed  | Library cell (not used in the design) has no corresponding        | 
+|                                |       |         | electrical library                                                | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| no_liberty_cell_used           | 0     | Passed  | Library cell (used in the design) has no corresponding electrical | 
+|                                |       |         | library                                                           | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| no_timing_model                | 0     | Passed  | Library cell (not used in the design) has no timing model         | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| no_timing_model_used           | 0     | Passed  | Library cell (used in the design) has no timing model             | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| modified_lib_cell              | 0     | Passed  | Library cell is modified                                          | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| missing_lib_cell_site          | 13    | Warning | Library cell has no site assigned                                 | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| invalid_lib_cell_site_geometry | 0     | Passed  | Library cell site has no valid geometry                           | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| invalid_site_geometry          | 0     | Passed  | Site has no valid geometry                                        | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| no_liberty_pin                 | 0     | Passed  | Library pin has no corresponding electrical library pin           | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| no_phy_geom                    | 0     | Passed  | Library pin has no physical geomertry                             | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| pin_direction_mismatch         | 2     | Warning | Library pin does not have the same direction as the electrical    | 
+|                                |       |         | library pin                                                       | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| wrong_pg_pin_direction         | 0     | Passed  | Library Power/Ground pin does not have unknown direction,         | 
+|                                |       |         | threatd as signal. To fix this error please run 'debug_fix_p      | 
+|                                |       |         | g_pins' command, but note it will remove all the timing           | 
+|                                |       |         | constraints.                                                      | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| many_blockages                 | 0     | Passed  | too many (>10k) blockages in block/pad/sub-partition              | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| many_pg_pins                   | 0     | Passed  | too many (>10k) PG pin shapes in block/pad/sub-partition          | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| implant_blockages_spacing_type | 0     | Passed  | implant blockages spacing_type shall be 'none' otherwise          | 
+|                                |       |         | they're ignored by engines                                        | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| no_lib_geom_mask               | 0     | Passed  | Library cell geometry does not have mask on masked layer          | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| empty_library_group            | 0     | Passed  | Library group is empty                                            | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| lib_group_no_buf               | 0     | Passed  | Library group has no usable buffer                                | 
+|--------------------------------+-------+---------+-------------------------------------------------------------------|
+| lib_group_no_inv               | 0     | Passed  | Library group has no usable inverter                              | 
+------------------------------------------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------------------------------
+|                                                   Net Errors                                                   |
+|-----------------------------+-------+---------+----------------------------------------------------------------|
+| Name                        | Count | Status  | Description                                                    | 
+|-----------------------------+-------+---------+----------------------------------------------------------------|
+| floating                    | 0     | Passed  | Net is not connected to a driver pin                           | 
+|-----------------------------+-------+---------+----------------------------------------------------------------|
+| floating_power              | 0     | Passed  | Power net is not connected to a driver pin                     | 
+|-----------------------------+-------+---------+----------------------------------------------------------------|
+| floating_ground             | 0     | Passed  | Ground net is not connected to a driver pin                    | 
+|-----------------------------+-------+---------+----------------------------------------------------------------|
+| multiple_drivers            | 0     | Passed  | Net has more than one driver                                   | 
+|-----------------------------+-------+---------+----------------------------------------------------------------|
+| multiple_drivers_inout      | 12    | Warning | Net has multiple inout only drivers                            | 
+|-----------------------------+-------+---------+----------------------------------------------------------------|
+| many_multiple_drivers_inout | 0     | Passed  | Net has more than 128 inout drivers, which may cause excessive | 
+|                             |       |         | run time. Please investigate and fix.                          | 
+|-----------------------------+-------+---------+----------------------------------------------------------------|
+| loop                        | 0     | Passed  | Net has a loop                                                 | 
+|-----------------------------+-------+---------+----------------------------------------------------------------|
+| flat_net_error              | 0     | Passed  | Flat net internal error                                        | 
+|-----------------------------+-------+---------+----------------------------------------------------------------|
+| no_supply_net               | 0     | Passed  | No supply net for logic pin                                    | 
+|-----------------------------+-------+---------+----------------------------------------------------------------|
+| bad_supply_net              | 0     | Passed  | Supply net is not power/ground or wrong polarity               | 
+|-----------------------------+-------+---------+----------------------------------------------------------------|
+| unnamed_nets                | 0     | Passed  | Unnamed nets count.                                            | 
+|-----------------------------+-------+---------+----------------------------------------------------------------|
+| no_type_nets                | 0     | Passed  | Net is not a power/ground or signal net.                       | 
+------------------------------------------------------------------------------------------------------------------
+
+
+-----------------------------------------------------------------------------------------------------------------
+|                                               Floorplan Errors                                                |
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| Name                      | Count | Status  | Description                                                     | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| no_tracks                 | 0     | Passed  | No preferred direction routing tracks on the layer.             | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| track_step_too_small      | 0     | Passed  | Step of routing tracks is smaller then via-wire spacing.        | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| track_step_too_big        | 0     | Passed  | Step of routing tracks is bigger then via-wire spacing.         | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| diff_track_step           | 0     | Passed  | Different step of preferred direction routing tracks.           | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| tracks_not_cover_pin      | 0     | Passed  | Routing tracks do not cover pin.                                | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| tracks_not_masked         | 0     | Passed  | Routing tracks shall have mask on masked layer.                 | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| tracks_incorrectly_masked | 0     | Passed  | Routing tracks masks shall interlace.                           | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| no_macro_pin_access       | 0     | Passed  | Macro pin doesn't have routing access.                          | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| macro_pin_blocked         | 0     | Passed  | Macro pin may be blocked by nearby objects.                     | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| no_port_access            | 0     | Passed  | Partition port doesn't have routing access.                     | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| not_aligned_pin           | 0     | Passed  | Macro/top pin is not aligned to manufacturing grid.             | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| offgrid_core_access       | 66    | Warning | Library core pin has only offgird routing access.               | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| no_core_access            | 0     | Passed  | Library core pin doesn't have routing access.                   | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| no_port_geometry          | 0     | Passed  | Port doesn't have geometry or not placed.                       | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| port_outside_partition    | 0     | Passed  | Port is placed outside partition.                               | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| port_min_area             | 0     | Passed  | Port has insufficient minimum area.                             | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| port_short                | 0     | Passed  | Port has intersection with other one.                           | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| port_spacing              | 0     | Passed  | Port has insufficient spacing with other one.                   | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| port_above_max_layer      | 0     | Passed  | Port is above of max layer.                                     | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| region_overlaps           | 0     | Passed  | Region overlaps other region.                                   | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| cell_outside_region       | 1077  | Warning | Cell outside of region with member_hard requirement. Will       | 
+|                           |       |         | cause pin assignment to fail.                                   | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| cell_inside_region        | 0     | Passed  | Foreign cell is inside region with non_member_hard requirement. | 
+|                           |       |         | Will cause pin assignment to fail                               | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| region_off_mfg_grid       | 0     | Passed  | Region is not on manufacturing grid                             | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| region_off_fp_grid        | 0     | Passed  | Region is not on floorplan grid.                                | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| excessive_region_blockage | 0     | Passed  | Placement blockages cover more than 70% of region. Run          | 
+|                           |       |         | report_region_utilization to verify placeability.               | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| macro_off_mfg             | 0     | Passed  | Macro off manufacturing grid.                                   | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| missing_cell_rows         | 0     | Passed  | No cell rows are found in the design. Placer will fail          | 
+|                           |       |         | without rows.                                                   | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| partition_overlap         | 0     | Passed  | Partition overlaps other partition.                             | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| partition_off_fp_grid     | 0     | Passed  | Partition is not on floorplan grid.                             | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| endcap_alignment          | 0     | Passed  | Cell is not aligned with the cell row.                          | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| row_without_endcaps       | 94    | Warning | Row has no endcap cells at ends.                                | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| no_pin_mask               | 0     | Passed  | Port shape does not have a mask on a masked layer.              | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| narrow_pin_misalignment   | 0     | Passed  | Narrow port shape mask, on masked layer, doesn't match          | 
+|                           |       |         | track mask.                                                     | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| wide_pin_misalignment     | 0     | Passed  | Wide port shape mask, on masked layer, should be on alternate   | 
+|                           |       |         | mask to reduce routing congestion.                              | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| short_placement_width     | 0     | Passed  | The width of the placement rectangle is short.                  | 
+|---------------------------+-------+---------+-----------------------------------------------------------------|
+| object_off_floorplan_grid | 0     | Passed  | Objects are off floorplan grid.                                 | 
+-----------------------------------------------------------------------------------------------------------------
+
+
+info UI33: performed design checks for 0 sec (CPU time: 0 sec; MEM: RSS - 326M, CVMEM - 738M, PVMEM - 826M)
