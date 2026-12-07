@@ -5,12 +5,11 @@ module sbc_sva (
     input logic host_rst, bus_err_set, bus_err, boot
 );
     default clocking cb @(posedge clk); endclocking
-    default disable iff (!rst_n);
-    a_host_first:   assert property (h_shared |-> !dma_gnt && !cc_gnt);
-    a_one_grant:    assert property (!(dma_gnt && cc_gnt));
-    a_flash_first:  assert property (h_flash_rd |-> !ccf_gnt);
-    a_rst_pulse:    assert property (host_rst |=> !host_rst);
-    a_rst_once:     assert property (host_rst |-> !boot);
-    a_bus_err:      assert property (bus_err_set |=> bus_err);
-    a_boot_sticky:  assert property (!boot |=> !boot);
+    a_host_first:   assert property (disable iff (!rst_n) h_shared |-> !dma_gnt && !cc_gnt);
+    a_one_grant:    assert property (disable iff (!rst_n) !(dma_gnt && cc_gnt));
+    a_flash_first:  assert property (disable iff (!rst_n) h_flash_rd |-> !ccf_gnt);
+    a_rst_pulse:    assert property (disable iff (!rst_n) host_rst |=> !host_rst);
+    a_rst_once:     assert property (disable iff (!rst_n) host_rst |-> !boot);
+    a_bus_err:      assert property (disable iff (!rst_n) bus_err_set |=> bus_err);
+    a_boot_sticky:  assert property (disable iff (!rst_n) !boot |=> !boot);
 endmodule
