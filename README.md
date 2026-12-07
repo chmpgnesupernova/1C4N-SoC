@@ -36,7 +36,6 @@ chip/                           CPU 칩 (합성, P&R 대상)
 board/                          시스템 RTL
   pkg/
     soc_pkg.sv                  메모리 맵, 레지스터 주소, 벡터, CC 상태 (자동 생성)
-    soc_if.sv                   cpu_bus_if, reg_if, cam_if, gpio_if, flash_if
   host/
     host_block.sv               Host CPU, Host SRAM, Boot ROM, 로컬 디코더, IC 연결
   bus/
@@ -63,58 +62,68 @@ sw/
   map/
     soc_map.yaml                메모리 맵 원본
     gen_map.py                  soc_pkg.sv, soc_map.inc 생성
-    soc_map.inc                 어셈블리용 레지스터 주소 (자동 생성)
+    soc_map.inc                 어셈블리용 주소 (자동 생성)
   tools/
-    asm.py                      어셈블러 (라벨, .EQU, .INCLUDE, 레지스터 별칭)
-    iss.py                      명령어 시뮬레이터 (Interrupt, 주변장치 모델)
-    mkflash.py                  펌웨어와 User Data 를 flash.hex 로 묶음
+    asm.py                      어셈블러 (라벨, 수식, .EQU, .INCLUDE, 레지스터 별칭)
+    iss.py                      명령어 시뮬레이터 (RTL 과 같은 클럭 수, Interrupt)
+    board_model.py              보드 기능 모델 (Host ISS + 주변장치 + Worker ISS 4개)
+    mkflash.py                  Host Firmware, User Data, Worker Firmware 를 flash.hex 로 묶음
   boot/
-    bootloader.s                POST, Host Firmware 와 User Data 복사 → boot_rom.hex
+    bootloader.s                POST, Host Firmware 와 User Data 복사, Host 리셋
   host/
-    host_fw.s                   초기화, Interrupt 핸들러, 프레임 큐, 클러스터 제어, FC, GPIO 출력
+    host_fw.s                   초기화, Interrupt 핸들러, 프레임 큐, 클러스터 제어, 분류, GPIO 출력
   worker/
-    worker_fw.s                 타일 합성곱, DONE 쓰기
-  app/                          CNN 어플리케이션: 32×32 binary 이미지 숫자 인식
-    train.py                    학습 (1워드에 8픽셀, 프레임 1장 128워드)
-    quantize.py                 가중치 양자화, 가중치 이미지 생성
-    golden.py                   정수 CNN golden 모델
+    worker_fw.s                 합성곱 필터 하나 + FC 일부, DONE 쓰기
+  app/                          CNN 어플리케이션: 32×32 binary 손글씨 숫자 인식
+    dataset.py                  데이터 (1워드 8픽셀, 프레임 1장 128워드)
+    train.py                    학습
+    quantize.py                 정수화, weights.inc 와 user_data.s 생성
+    golden.py                   정수 CNN golden 모델 (펌웨어와 비트 단위로 같음)
+    model_int.json              정수 모델
+    weights.inc                 Worker 가중치 (자동 생성)
+    user_data.s                 Host bias (자동 생성)
   tests/
-    worker_timeout.s            DONE 을 쓰지 않는 Worker Firmware (TIMEOUT)
-    host_bad_addr.s             잘못된 주소를 쓰는 Host Firmware (DMA ERR, BUS_ERR)
-  build/
-    boot_rom.hex                Boot ROM 이미지
-    flash.hex                   Flash 이미지
+    host_bad_addr.s             잘못된 주소를 쓰는 Host Firmware (BUS_ERR, DMA ERR)
 ```
 
 ## 4. Verification
 
 ```
-verif/                          검증 (UVM + Verilator)
+verif/                          검증 (Verilator, GitHub Actions 에서 실행)
   cpu/
-    tb_cpu_random.sv            랜덤 명령어 실행, ISS 결과 비교
+    run_cpu_tests.py            CPU RTL 과 ISS 비교 (directed + 랜덤 300개)
+    gen_random.py               랜덤 프로그램, Interrupt 구간 생성
+    tests/                      directed 프로그램
+  board/
+    run_board_tests.py          모듈 단위 시험 (intc, gpio, arb, sbc, dma, cc)
+    tb_*.sv                     모듈 testbench
+  soc/
+    run_soc_tests.py            보드 전체 시험 (부트 → 프레임 → GPIO, 오류 시나리오 5개)
+    tb_soc.sv                   보드 전체 testbench
+    smoke.py, scenarios.py      이미지, 기대값 생성 (보드 모델로 먼저 확인)
+  app/
+    run_app_tests.py            Worker Firmware (ISS) 와 golden 비교, 정확도, 실행 클럭
   uvm/
     soc_tb_top.sv               UVM top, DUT 연결
+    soc_uvm_pkg.sv, soc_if.sv   패키지, 인터페이스
     agents/
       cam_agent.sv              카메라 driver, monitor
-      gpio_agent.sv             RUN 스위치 driver, GPIO_OUT monitor
-      bus_monitor.sv            Host 버스, Shared RAM 포트 감시
+      gpio_agent.sv             RUN 스위치, GPIO_OUT monitor
+      bus_monitor.sv            DMA 가 옮긴 프레임 감시 (frame_id 매칭)
     env/
       soc_env.sv                env
       soc_scoreboard.sv         결과 비교
       soc_ref_model.sv          정수 CNN 기준 모델
       soc_coverage.sv           functional coverage
     seq/
-      soc_seq_lib.sv            랜덤 프레임, 프레임 간격, RUN 토글
+      soc_seq_lib.sv            데이터셋/무작위 프레임, 제약 랜덤 간격
     tests/
-      soc_test_lib.sv           정상, 오류 시나리오 test
+      soc_test_lib.sv           base, stress (OVF, 버림), run (RUN 스위치)
   sva/
-    cpu_sva.sv                  Interrupt 진입, IE
-    sbc_sva.sv                  중재, BUS_ERR
-    intc_sva.sv                 대기, 우선순위
-    dma_sva.sv                  FULL, BUSY, OVF, ERR
-    cc_sva.sv                   상태 전이, TIMEOUT
+    cpu_sva.sv                  Interrupt 진입, IE, HALT
+    sbc_sva.sv                  중재, Host 리셋, BUS_ERR
+    intc_sva.sv                 대기, irq
+    dma_sva.sv                  FULL, BUSY, OVF
+    cc_sva.sv                   상태, TIMEOUT
     sva_bind.sv                 RTL 에 bind
-  sim/
-    Makefile                    Verilator 빌드, 실행
-    soc.f                       파일 목록
 ```

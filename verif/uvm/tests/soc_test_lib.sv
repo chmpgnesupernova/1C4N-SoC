@@ -5,6 +5,7 @@ class soc_base_test extends uvm_test;
     int n_frames = 8;
     int unsigned gap_min = 45000, gap_max = 60000;
     int noise_pct = 0;
+    int short_pct = 0;
     int drain = 120000;
     function new(string name, uvm_component parent); super.new(name, parent); endfunction
     function void build_phase(uvm_phase phase);
@@ -12,7 +13,7 @@ class soc_base_test extends uvm_test;
     endfunction
     virtual task stimulus(uvm_phase phase);
         soc_frame_seq seq = soc_frame_seq::type_id::create("seq");
-        seq.n = n_frames; seq.gap_min = gap_min; seq.gap_max = gap_max; seq.noise_pct = noise_pct;
+        seq.n = n_frames; seq.gap_min = gap_min; seq.gap_max = gap_max; seq.noise_pct = noise_pct; seq.short_pct = short_pct;
         seq.start(env.cam.sqr);
     endtask
     task run_phase(uvm_phase phase);
@@ -30,7 +31,7 @@ class soc_stress_test extends soc_base_test;
     `uvm_component_utils(soc_stress_test)
     function new(string name, uvm_component parent);
         super.new(name, parent);
-        n_frames = 16; gap_min = 200; gap_max = 50000; noise_pct = 20;
+        n_frames = 20; gap_min = 1000; gap_max = 50000; noise_pct = 20; short_pct = 30;
     endfunction
 endclass
 

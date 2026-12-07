@@ -183,10 +183,16 @@
 
 ## 13. 진행 상황
 
-- 완료: 도구(gen_map, asm, iss, mkflash, board_model), CPU 수정 + 비교 시험, 보드 RTL 전체 + 모듈 시험 6개, 부트로더, Host Firmware, 보드 스모크 시험(RTL).
-- 진행 중 (커밋 전): CNN 어플리케이션. `sw/app/dataset.py`(sklearn digits 8x8 → 32x32 binary, 증강), `train.py`(numpy, 실수 정확도 약 0.96), `golden.py`(펌웨어와 비트 단위로 같은 정수 모델), `quantize.py`(정수화 + `weights.inc`, `user_data.s` 생성), `sw/worker/worker_fw.s`(작성 완료, 아직 어셈블/시험 전), `verif/app/run_app_tests.py`(ISS 워커 vs golden).
-- 다음 할 일: quantize 실행 → worker_fw 어셈블(코드 < 0x144 확인) → run_app_tests 로 디버그 → 보드 시험(smoke.py)에 실제 CNN(user_data.s, worker_fw.s) 연결 → CI.
-- 남음: 오류 시나리오 시험, SVA(bind), UVM 환경, README 갱신, CPU 합성.
+- 완료: 도구, CPU 수정 + 비교 시험, 보드 RTL + 모듈 시험, 부트로더, Host Firmware, CNN 어플리케이션(정수 정확도 0.914, Worker 약 32,500클럭), 보드 전체 시험(시험용 + 실제 CNN), 오류 시나리오 5개(drop, run0, timeout, post, buserr), SVA 5개(bind, --assert), UVM 환경(base, stress, run test), README 갱신.
+- 남음: CPU 합성·P&R(학교 서버, Oasys/Nitro). 게이트 수준 tb 와 filelist 를 새 포트(irq, inout_sw 없음)로 다시 만들어야 한다. 명세서 수정(3절, 표 7 funct, 표 29).
+
+## 15. UVM
+
+- CI 의 uvm job 이 Verilator v5.054 를 소스에서 빌드(캐시)하고 chipsalliance/uvm-verilator 의 `uvm-2017-1.0-vlt` 브랜치를 쓴다. `+define+UVM_NO_DPI`. apt 의 5.020 은 UVM 을 못 돌린다.
+- scoreboard 는 bus_monitor 가 본 DMA 완료 순서(= Host 가 매기는 frame_id)로 받아들여진 프레임을 알고, SV 기준 모델로 클래스를 예측해 GPIO_OUT 의 (frame_id, class) 와 비교한다. 버려진 프레임은 비교 대상이 아니다.
+- coverage 는 covergroup 대신 직접 센다(클래스 10개, 간격 짧음/중간/김).
+- Verilator 5.020 SVA: `default disable iff` 미지원, 여러 모듈의 `default clocking cb` 이름 충돌 → 속성마다 `@(posedge clk) disable iff (!rst_n)`.
+- RUN = 0 동안 대기하던 프레임은 RUN 이 1 이 된 뒤 다음 Interrupt(보통 다음 FRAME)가 Host 를 깨울 때 시작된다. 그 FRAME 은 슬롯이 READY 라 버려진다 — 설계대로의 동작.
 
 ## 14. CNN 구조 (어플리케이션)
 
