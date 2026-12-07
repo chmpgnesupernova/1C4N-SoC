@@ -15,6 +15,7 @@ BOARD = ["board/bus/shared_arb.sv", "board/bus/sys_bus_ctrl.sv", "board/periph/i
 
 
 def build():
+    BUILD.mkdir(parents=True, exist_ok=True)
     obj = BUILD / "obj"
     cmd = ["verilator", "--binary", "--timing", "--timescale", "1ns/1ps", "-Wno-fatal",
            "-Wno-lint", "-Wno-style", "-Wno-MULTIDRIVEN", "--top-module", "tb_soc",
