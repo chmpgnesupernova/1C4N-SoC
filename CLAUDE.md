@@ -18,11 +18,23 @@
 - 펌웨어는 어셈블리로 직접 작성한다(컴파일러 없음). `asm.py` 는 기존 `chip/tools/assembler.py` 확장.
 - CNN 어플리케이션: 32×32 binary 이미지 숫자 인식. 1워드(12-bit)에 8픽셀, 프레임 1장 = 1,024픽셀 = 128워드.
 - 문서와 코드에서 "Worker 커널" 이라는 표현을 쓰지 않는다. Worker Firmware 로 쓴다.
+- 하드웨어는 동작할 소프트웨어를 의식하되 소프트웨어(CNN)에 맞춰 바꾸지 않는다. CNN 은 어플리케이션이므로 하드웨어 제약 안에서 Claude 가 정한다.
+- 카메라는 이진 픽셀 8개를 묶어 `cam_data[7:0]` 로 보낸다. 프레임 1장 = 128번 전송 = 128워드. DMA 는 묶지 않고 그대로 복사한다.
+- 픽셀 워드 형식: 데이터는 `[7:0]`, `[11:8]` = 0. CPU 는 워드 주소 방식이라 바이트 endian 이 정해져 있지 않으므로 Big Endian 으로 한다: bit 7 = 가장 왼쪽 픽셀, bit 0 = 오른쪽. 행 우선, 1행 = 4워드, 낮은 주소가 왼쪽. 워드 i → 행 i/4, 열 8×(i%4) + (7 − bit).
+- 카메라 10 FPS 가정 (프레임 간격 100 ms, 65 ns 클럭 기준 약 1.5M 클럭).
+- 픽셀 풀기는 방안 A: Cluster Controller 는 묶인 상태 그대로 넘기고, Worker Firmware 가 각자 푼다.
+- 프레임 슬롯 1개(128워드). DMA 내부 버퍼가 1장을 들고 있으므로 실질 2단 큐.
+- Shared RAM 배치 (합계 448워드, 기존 슬롯 64 × 2 를 128 × 1 로 바꾼 것 외 동일):
+  `0x380-0x3BF` 부분 결과 64 (워커 4 × 16), `0x300-0x37F` 프레임 슬롯 128, `0x2F0-0x2FF` System 큐 16, `0x2E0-0x2EF` System 변수 16, `0x260-0x2DF` User Data 128, `0x200-0x25F` 스택 96.
+- Worker Firmware 이미지(Flash 0x400~): 첫 워드 = 길이 N, 다음 N워드를 Local SRAM 0x000 부터 복사(부트로더와 같은 형식). 가중치는 Worker Firmware 이미지 안에 포함(Local SRAM 0x200~).
+- DMA 내부 버퍼 128워드. 3.4.4 범위 검사는 DMA_DST 부터 128워드 기준.
+- CNN 어플리케이션: 32×32 흑백 binary 손글씨 숫자 판별. 구조는 하드웨어 제약(9절) 안에서 학습 실험으로 정한다.
 
 ## 2. 미정 사항
 
-- Worker Firmware LOAD 방식: Flash 0x400-0x7FF(1,024워드) 중 어느 범위를 Local SRAM 어디로 복사하는지, 부트로더처럼 첫 워드를 길이로 쓰는지, 몇 워드인지. cluster_ctrl 의 파라미터(`soc_pkg`)로 격리해 두고 정해지면 그 부분만 고친다.
-- 32×32 프레임에 맞춘 Shared RAM 배치, Video DMA 픽셀 형식, 타일 분배 (3절).
+- (합의 대기) SCATTER 를 타일 분할 대신 프레임 전체 broadcast 로: 128워드를 워커 4개 Local SRAM 0x300 에 동시에 쓰고, 담당 영역은 Worker Firmware 가 tile_id 로 고른다. LOAD 와 같은 broadcast 라 하드웨어가 CNN 타일 구조를 몰라도 되고, 128클럭이면 끝난다. 입력 영역 0x300-0x37F 가 128워드라 그대로 들어간다.
+- (합의 대기) TIMEOUT 값: 명세 4,096클럭은 8×8 기준. CNN 이 아니라 프레임 간격 기준으로 정하자는 안 — 예: 65,536클럭(약 4.3 ms, 프레임 간격의 약 4%).
+- 표 29 시스템 변수 중 슬롯 2개 전제 항목(SLOT1_ST, DMA_SLOT, CL_SLOT) 정리는 Host Firmware 작성 때.
 
 ## 3. 명세서 수정 필요
 
@@ -40,11 +52,7 @@
 | 21 | 표 23 GATHER | 0x380 부터 16워드 |
 | 26 | 4.2.5 | 0x380 + 16k 부터 16워드 |
 
-함께 정해야 할 것:
-- Shared RAM 448워드: 슬롯 128워드 2개(256) + 부분 결과(64) = 320, 남는 128워드에 System Data(32), User Data(128), 스택(96)이 들어가지 않는다. 슬롯 1개로 줄이거나 User Data, 스택 축소.
-- 8픽셀을 1워드로 묶는 위치(카메라 또는 DMA), DMA 내부 버퍼 크기.
-- 비트 묶음 픽셀을 Worker 가 풀어 쓰는 방법, 타일 크기와 겹침.
-- Worker 입력 영역 128워드에 프레임 전체가 들어가므로, 타일만 넣을지 전체를 넣을지.
+위 항목은 1절 결정(카메라 묶음 전송, 128워드 프레임, 슬롯 1개, 방안 A)에 맞춰 명세서를 고쳐야 한다. 표 21 `cam_data` 설명은 "8픽셀 묶음, bit 7 = 왼쪽".
 
 그 외:
 - 4.1.1 7번(BOOT_CTRL 에 0 쓰면 호스트 리셋)이 16쪽 메모("필요 없는 문구")로 지운 3.2.2 문단에 의존한다. 동작은 사이드밴드로 유지하되 설명 위치를 옮겨야 한다.
@@ -106,3 +114,12 @@
 - shallow clone 의 fetch refspec 이 main 만 가리켜서 `origin/dev` 가 안 생긴 적이 있다. `git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'` 로 해결.
 - PR 생성: `gh pr create` 는 GraphQL 이 막혀 실패한다. `gh api repos/chmpgnesupernova/1c4n-soc/pulls -f title=... -f head=... -f base=main -f body=...` 사용.
 - push: `git -c push.negotiate=true push` (shallow clone).
+
+## 9. CNN 설계 제약 (어플리케이션 단계에서 사용)
+
+- 연산: MMULSW 는 하위 6비트(−32-31) 부호 곱, 12비트 누산, 포화 없음. 입력이 binary 라 합성곱은 "픽셀 1 위치의 가중치 합" 으로 곱셈 없이 계산 가능.
+- 픽셀 풀기: ISA 에 AND, 왼쪽 시프트가 없다. `ADD Rd, Rd` 로 2배, SRAI 로 ½. 비트 테스트 방법(부호 비트로 밀어 올리기, nibble 표 조회 등)은 Worker Firmware 작성 때 클럭 수로 비교.
+- Worker Local SRAM: 명령어 0x000-0x1FF(512), 가중치 0x200-0x2FF(256), 입력 0x300-0x37F(128), 출력 0x380-0x3EF(112, GATHER 는 앞 16워드), 인자 0x3F0-0x3FE, DONE 0x3FF. 4개 워커가 같은 이미지를 받으므로 워커별로 다른 가중치가 필요하면 모두 한 이미지에 넣고 tile_id 로 고른다.
+- Host: FC 가중치는 Shared RAM User Data(128워드). 부분 결과는 워커당 16워드.
+- 후보 구조(학습 실험 전 출발점): 3×3 합성곱 필터 몇 개 + ReLU + 사분면 pooling → 워커가 FC 일부까지 계산해 클래스 10개 부분 점수를 내고(16워드 안), Host 는 4개 합 + bias 후 argmax. 이렇게 하면 FC 가중치가 Worker 이미지에 들어가 Host User Data 부담이 줄어든다.
+- 시간 예산: 프레임 간격 약 1.5M 클럭. Worker 실행 시간은 TIMEOUT 값(2절) 안이어야 한다.
