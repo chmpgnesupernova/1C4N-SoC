@@ -34,7 +34,6 @@
 
 ## 2. 미정 사항
 
-- 표 29 시스템 변수 중 슬롯 2개 전제 항목(SLOT1_ST, DMA_SLOT, CL_SLOT) 정리는 Host Firmware 작성 때.
 
 ## 3. 명세서 수정 필요
 
@@ -169,3 +168,20 @@
 - 한 클럭 이벤트 펄스(evt_*)는 BUSY 가 내려가는 에지에 세워지고 다음 에지에야 셀 수 있다. 대기 루프 뒤에 한 클럭 더 기다린 다음 검사.
 - `LIM 0` 이면 addr = 0 이라 `BNEZ addr, addr` 는 분기하지 않는다. 0x000 에 둔 루프의 무조건 분기에 쓰면 빠져나간다 — 루프는 0 이 아닌 주소에 둘 것. (tb_cc 의 TIMEOUT 펌웨어가 이 때문에 4,096번마다 빠져나가 DONE 을 썼다.)
 - 보드 단위 테스트: `verif/board/run_board_tests.py` (intc, gpio, arb, sbc, dma, cc). tb 는 명세(10절)만 보고 작성했다. tb_cc 는 실제 CPU 4개가 테스트용 Worker Firmware(`verif/board/fw/`)를 실행한다.
+
+## 12. 펌웨어 (구현)
+
+- 부트로더 `sw/boot/bootloader.s`: POST(0x555, 0xAAA) → Host Firmware 복사 → User Data 복사(0x260) → BOOT_CTRL = 0. 실패 시 GPIO_OUT = 0xFFF, HALT.
+- Host Firmware `sw/host/host_fw.s`. 시스템 변수(표 29 대체): 0x2E0 SLOT0_ST, 0x2E1 SLOT_FID, 0x2E4 CL_BUSY, 0x2E5 CL_READY, 0x2E6 FRAME_ID, 0x2E7 RQ_HEAD, 0x2E8 RQ_TAIL, 0x2E9 DROP_CNT, 0x2EA ERR_CNT, 0x2EB CUR_FID. 결과 큐 0x2F0-0x2FF (8칸 x [frame_id, class]). 슬롯 1개라 DMA_SLOT, CL_SLOT, SLOT1_ST 없음 — 명세서 표 29 수정 필요.
+- 부분 결과 형식(하드웨어와 무관한 소프트웨어 약속): 워커 k 의 0x380 + 16k + c (c = 0-9) = 클래스 c 부분 점수(12-bit 부호), 10-15 예비. 점수 = User Data 0x260 + c 의 bias + 네 부분 점수 합, argmax(같으면 낮은 번호). 점수 차가 ±2047 을 넘으면 비교가 틀린다(부호 비트 비교).
+- ISR 은 addr, ra, t0, t1, t2 를 스택에 저장/복원. 핸들러는 이 다섯만 쓴다. TRY_START 는 ra 로 복귀하는 서브루틴(핸들러와 Main 이 같이 씀).
+- Main Loop 잠자기: `DI → 할 일 확인 → 없으면 WFI(IE=0, 깨기만) → EI(여기서 진입)`. EI 후 WFI 순서면 핸들러가 WFI 직전에 돌고 WFI 가 다음 irq 까지 잠들어 결과를 놓친다.
+- CC_STAT 은 CLUSTER 핸들러 시점에 LOADED=1, BUSY=0 이므로 DONE = 5, TIMEOUT = 9. 읽은 값을 그대로 다시 쓰면 해당 비트가 해제된다.
+- GPIO_IN[11:1] 은 0 이라고 가정(RUN 비트만 비교). AND 가 없어 마스킹 비용이 크다.
+- `sw/tools/board_model.py`: 보드 기능 모델(Host 는 ISS, 주변장치는 이벤트 근사, 워커는 ISS 4개). `verif/soc/smoke.py` 가 이것으로 기대값을 먼저 확인한다.
+- `verif/soc/tb_soc.sv` + `run_soc_tests.py`: RTL 보드 전체 시험(부트 → 프레임 6장 → GPIO_OUT 순서 비교). 시험용 Worker Firmware 는 `verif/board/fw/cc_worker.s`.
+
+## 13. 진행 상황
+
+- 완료: 도구(gen_map, asm, iss, mkflash, board_model), CPU 수정 + 비교 시험, 보드 RTL 전체 + 모듈 시험 6개, 부트로더, Host Firmware, 보드 스모크 시험(RTL).
+- 남음: CNN 어플리케이션(학습, 양자화, Worker Firmware, golden), 보드 시험에 실제 CNN, 오류 시나리오 시험, SVA(bind), UVM 환경, README 갱신, CPU 합성.
