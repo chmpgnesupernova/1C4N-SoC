@@ -13,4 +13,5 @@ run() {  # run <이름> <명령...>
   fi
 }
 [[ -f scripts/ci_steps.sh ]] && source scripts/ci_steps.sh
+bash scripts/ci_report.sh
 exit $fail

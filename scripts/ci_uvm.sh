@@ -14,4 +14,5 @@ else
   echo "FAIL uvm_hello"; tail -n 60 build/logs/uvm_hello_build.log build/logs/uvm_hello.log; fail=1
 fi
 [[ -f scripts/ci_uvm_steps.sh ]] && source scripts/ci_uvm_steps.sh
+bash scripts/ci_report.sh
 exit $fail
