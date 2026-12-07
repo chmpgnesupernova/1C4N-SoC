@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# CI 진입점. 각 단계의 결과를 build/logs/ 에 남기고, 하나라도 실패하면 1 로 끝난다.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p build/logs
+fail=0
+run() {  # run <이름> <명령...>
+  local name=$1; shift
+  if "$@" > "build/logs/$name.log" 2>&1; then
+    echo "PASS $name"
+  else
+    echo "FAIL $name"; tail -n 40 "build/logs/$name.log"; fail=1
+  fi
+}
+[[ -f scripts/ci_steps.sh ]] && source scripts/ci_steps.sh
+exit $fail

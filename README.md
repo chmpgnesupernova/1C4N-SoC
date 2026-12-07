@@ -5,7 +5,7 @@
 
 1 Host CPU, 4 NPUs. Real-Time CNN Inference SoC.
 
-2×2 행렬 명령어를 가진 동일한 12-bit CPU 칩 5개를 Host 1개와 Worker(NPU) 4개로 나누어 사용한다. Host 는 Boot ROM 으로 부팅하고, 주변장치 제어와 작업 분배를 담당한다. Worker Cluster 는 합성곱을 병렬로 수행하며, Host 가 부분 결과를 합쳐 최종 분류를 계산한다. 카메라 프레임은 Video DMA 가 Shared RAM 으로 옮긴다. 어플리케이션 프로그램은 Flash 에 두므로 하드웨어 변경 없이 교체할 수 있다.
+2×2 행렬 명령어를 가진 동일한 12-bit CPU 칩 5개를 Host 1개와 Worker(NPU) 4개로 나누어 사용한다. Host 는 Boot ROM 으로 부팅하고, 주변장치 제어와 작업 분배를 담당한다. Worker Cluster 는 합성곱을 병렬로 수행하며, Host 가 부분 결과를 합쳐 최종 분류를 계산한다. 카메라 프레임은 Video DMA 가 Shared RAM 으로 옮기고, Cluster Controller 가 프레임 전체를 Worker 4개의 Local SRAM 에 동시에 쓴다(broadcast). 각 Worker 는 자기 tile_id 에 해당하는 영역만 계산한다. 어플리케이션 프로그램은 Flash 에 두므로 하드웨어 변경 없이 교체할 수 있다.
 
 합성과 P&R 은 CPU 칩만 수행한다. 컨트롤러는 합성 가능한 RTL 로, 메모리는 behavioral 모델로 작성한다.
 
@@ -45,7 +45,7 @@ board/                          시스템 RTL
   periph/
     intc.sv                     Interrupt Controller
     video_dma.sv                Video DMA
-    cluster_ctrl.sv             Cluster Controller
+    cluster_ctrl.sv             Cluster Controller (LOAD, SCATTER 모두 broadcast)
     gpio.sv                     GPIO Controller
   worker/
     worker_node.sv              Worker CPU, Local SRAM, rst_n 에 따른 포트 mux
