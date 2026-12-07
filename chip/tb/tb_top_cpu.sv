@@ -9,11 +9,11 @@ module tb_top_cpu (
         .clk(clk), .rst_n(rst_n),
         .data_in(data_in), .data_out(data_out),
         .sram_addr(cpu_port.sram_addr),
-        .memwrite(cpu_port.memwrite), .inout_sw(cpu_port.inout_sw)
+        .memwrite(cpu_port.memwrite), .irq(cpu_port.irq)
     );
 
     Buffer_InOut buffer_cpu (
-        .switch(cpu_port.inout_sw),
+        .switch(cpu_port.memwrite),
         .DATA(data_out), .IMM(data_in), .SRAM_Bus(cpu_port.data_bus)
     );
 endmodule

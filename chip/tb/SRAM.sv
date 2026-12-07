@@ -28,7 +28,7 @@ module SRAM (
     end
 
     Buffer_InOut buffer_sram (
-        .switch(~SRAM_port.inout_sw),
+        .switch(~SRAM_port.memwrite),
         .DATA(outdata),
         .IMM(indata),
         .SRAM_Bus(SRAM_port.data_bus)

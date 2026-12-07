@@ -65,6 +65,9 @@ module tb_top_cpu_check;
         irq = irq_at(cyc);
         if (memwrite)
             $fdisplay(fd, "W %0d %03h %03h", cyc, sram_addr, data_out);
+        // MMULSW product phases must keep an instruction address on the bus.
+        if (dut.core.instr[11:4] == 8'h82 && !memwrite && sram_addr[9])
+            $fatal(1, "cycle %0d: MMULSW drives data address %03h without a write", cyc, sram_addr);
         if (dut.core.instr[11:8] >= 4'hA) begin
             for (int i = 1; i <= 15; i++)
                 $fdisplay(fd, "R %0d %03h", i, dut.regfile.rf[i]);

@@ -7,7 +7,7 @@ fail=0
 run() {  # run <이름> <명령...>
   local name=$1; shift
   if "$@" > "build/logs/$name.log" 2>&1; then
-    echo "PASS $name"
+    echo "PASS $name: $(tail -n 1 "build/logs/$name.log")"
   else
     echo "FAIL $name"; tail -n 40 "build/logs/$name.log"; fail=1
   fi

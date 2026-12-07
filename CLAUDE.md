@@ -68,7 +68,7 @@
 - 디코더가 `is_mat = op[3:2] == 2'b10` 이라 opcode 1001-1011 이 MAT 로 처리된다. opcode 9 추가 시 고쳐야 함.
 - 파이프라인 없음. `instr_en` 클럭에 인출하고 `PC ← sram_addr + 1`. BNEZ 분기 시 그 클럭에 `sram_addr` = 목적지로 바로 인출.
 - 메모리 읽기는 같은 클럭 안(비동기). 쓰기는 `memwrite = 1` 상승 에지.
-- 명령어별 클럭 수 (CPU_CONTROL 카운터에서 읽은 값, 인출 클럭 포함, 시뮬레이션으로 확인 필요): ADD/SUB/ADDI/SRAI/LIM/BNEZ 1, LW 2, SW 3, MADD/MSUB 4, MLWX 5, MSWX 6, MMULSW 13.
+- 명령어별 클럭 수 (인출 클럭 포함, RTL-ISS 비교로 확인): ADD/SUB/ADDI/SRAI/LIM/BNEZ/RETI/EI/DI 1, LW 2, SW 3, MADD/MSUB 4, MLWX 5, MSWX 6, MMULSW 13, WFI 1 + 대기.
 - MMULSW: 원소마다 phase 0, 1 곱(MAC), phase 2 저장, 마지막 원소 phase 3 인출. 곱셈 phase 에 `Addrsrc = 1` 이라 `sram_addr` = ALU_value(MAC 중간값) — 1절 결정으로 수정.
 - `inout_sw` 는 레지스터 출력. MMULSW 동안 `~mul_high` 이면 1.
 - RTL 이 ETRI 셀을 직접 인스턴스한다(ADDER: FAX1, MUL: HAX1/FAX1/XNOR2X1/OR2X1, Buffer_InOut: INVX1/TBUFX1). 시뮬레이션에 `chip/pnrSrc/etri050_std.v` 필요(specify 블록 포함, Verilator 는 무시하며 경고).
@@ -81,6 +81,25 @@
 - `filelist/top_cpu.f`, `syn_top_cpu.f` 첫 줄은 `./prm/...` 셀 모델 경로(학교 서버 PDK 링크 필요). `nitro_top_cpu.f`, `fc8x8/run.sh` 는 `pnrSrc/` 모델 사용.
 - 기존 스크립트는 전부 Questa(vlog/vsim)용. Verilator, UVM 스크립트 없음.
 - 기존 어셈블러: `x0`-`x15` 이름만, 라벨, 수식, `.EQU`, `.INCLUDE` 없음. 명세서 예제(`LIM COPY/4` 등)를 어셈블할 수 없다.
+
+## 4.1 수정한 CPU (prj3)
+
+- SYS(opcode 9) funct `[7:4]`: RETI 0000, EI 0001, DI 0010, WFI 0011. `[3:0]` = 0000. 명세서에 funct 값이 없어서 정한 것 — 명세서 표 7 에 추가 필요. 그 외 funct 는 1클럭 NOP.
+- opcode 1010-1111 은 모두 HALT 처럼 정지(`instr_en` = 0). MAT funct 011 은 1클럭 NOP, MAT bit 7 은 무시.
+- Interrupt 진입 조건: 인출 클럭(`instr_en`)에 `irq & IE_eff`. `IE_eff = EI | RETI | (IE & ~DI)` — DI 는 자기 경계에서 이미 막고, EI/RETI 는 자기 경계부터 받는다(RETI 경계에서 다시 진입하면 ira 는 RETI 목적지). 진입: `ira ← 원래 인출 주소`, `IE ← 0`, 0x004 인출. 추가 클럭 없음.
+- ira(x11) 는 레지스터 파일 안에 두고 진입용 쓰기 포트를 하나 더 둠. 같은 클럭에 일반 쓰기와 겹치면 진입 쓰기가 이긴다.
+- BNEZ, RETI 목적지는 9비트(`Rs[8:0]`). 기존 RTL 은 `Rs[9:0]` 로 인출해서 bit 9 가 1 이면 데이터 영역을 인출했다 — 수정.
+- MMULSW 곱 phase 에 `Addrsrc = 0` (주소 = PC). tb 가 이 클럭에 데이터 주소가 나오면 실패 처리.
+- `inout_sw` 는 CPU_CONTROL 내부 레지스터로만 남음(SW, MSWX 쓰기 시점). 포트 제거, `irq` 포트 추가.
+- 주의: SW/MSWX 의 첫 클럭(counter 0)에는 쓰기 주소가 `memwrite = 0` 으로 먼저 버스에 나온다. 보드는 이 클럭을 읽기와 구분할 수 없으므로 FLASH_DATA(읽기 부작용)에 SW 하지 말 것. 다른 레지스터는 읽기 부작용이 없어 무해.
+- 합성 위험: 레지스터 10개 → 15개. 기존 합성에서 레지스터 파일이 633,370 µm² 중 361,958 µm². 단순 비례면 약 +180,000 µm² 로 1 mm × 1 mm(패드 포함)에 맞는지 합성 단계에서 확인 필요.
+- 게이트 수준 tb(`tb_top_cpu_check_syn.sv`, `tb_top_cpu_check_nitro.sv`)와 filelist 는 아직 `inout_sw` 를 쓴다. 합성 단계에서 다시 만든다. `top_if.sv`, `SRAM.sv`, `tb_top_cpu.sv`, `cpu_padded.v` 는 새 포트로 고침.
+
+## 4.2 CPU 테스트
+
+- `verif/cpu/run_cpu_tests.py`: directed(`verif/cpu/tests/*.s`, `.irq`) + 랜덤 300개(`gen_random.py`). 어셈블 → ISS 결과와 RTL(`chip/tb/tb_top_cpu_check.sv`, Verilator) 결과를 글자 그대로 비교: 메모리 쓰기(클럭, 주소, 값), 최종 레지스터, HALT 클럭.
+- 클럭 번호: 리셋 해제 후 첫 클럭이 0, 첫 명령어는 클럭 1 시작. tb 는 negedge 에 irq 를 바꾸고 상태를 기록한다.
+- 랜덤 프로그램: 앞쪽 분기만, 쓰기는 데이터 영역만, ISR 은 `ADDI t2, 1; RETI`. 코드가 0x1C0 을 넘으면 데이터와 겹쳐 어셈블 오류가 나므로 길이 30-75 단위로 제한.
 
 ## 5. 레지스터 번호
 
@@ -110,7 +129,8 @@
 
 ## 8. 작업 환경
 
-- 클라우드 작업 공간에는 Verilator, iverilog, Questa 가 없고 패키지 설치가 막혀 있다. 시뮬레이션은 서버에서.
+- 클라우드 작업 공간에는 Verilator 가 없어서 시뮬레이션은 GitHub Actions(`.github/workflows/ci.yml`, ubuntu-24.04, Verilator 5.020)에서 돌린다. 단계는 `scripts/ci_steps.sh` 에 추가. push 후 `bash scripts/ci_wait.sh` 로 결과와 로그를 본다(전체 sha 필요, 스크립트가 처리). artifact 다운로드는 프록시가 막으므로 로그만 쓴다.
+- Python 도구(asm, iss, gen_map)는 작업 공간에서 바로 돌릴 수 있다. `python3 verif/cpu/run_cpu_tests.py --iss-only` 로 ISS 쪽만 먼저 확인.
 - 브랜치: 개발은 `dev` 에서 하고, 단계마다 사용자가 `main` 으로 머지한다. 작업 시작 전 `origin/main` 변경(사용자가 main 에서 직접 고친 README 등)을 `dev` 에 머지해 둔다.
 - shallow clone 의 fetch refspec 이 main 만 가리켜서 `origin/dev` 가 안 생긴 적이 있다. `git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'` 로 해결.
 - PR 생성: `gh pr create` 는 GraphQL 이 막혀 실패한다. `gh api repos/chmpgnesupernova/1c4n-soc/pulls -f title=... -f head=... -f base=main -f body=...` 사용.
