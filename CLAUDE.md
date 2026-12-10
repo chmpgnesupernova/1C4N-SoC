@@ -31,6 +31,7 @@
 - SCATTER 는 broadcast: 프레임 128워드를 워커 4개 Local SRAM 0x300-0x37F 에 동시에 쓴다(LOAD 와 같은 방식). 하드웨어는 타일 구조를 모르고, 담당 영역은 Worker Firmware 가 tile_id 로 고른다. 명세서 3.5.4, 표 24 는 이 방식으로 고쳐야 한다.
 - TIMEOUT 은 CNN 이 아닌 프레임 간격 기준: RUN 상태 65,536클럭(65 ns 기준 약 4.3 ms, 10 FPS 프레임 간격의 약 4%). 명세서 3.5.5 의 4,096 을 고쳐야 한다.
 - CNN 어플리케이션: 32×32 흑백 binary 손글씨 숫자 판별. 구조는 하드웨어 제약(9절) 안에서 학습 실험으로 정한다.
+- (dev_banked) 합성 면적 70% 를 맞추려고 레지스터 파일을 줄인다: t0-t2 삭제(x13-x15 읽기 0, 쓰기 무시), ira 는 9비트 전용(인터럽트 진입만 쓰고 RETI 만 읽음, 일반 읽기 0, 일반 쓰기 무시), ra 와 sp 는 10비트(읽으면 위 2비트 0). 물리 레지스터 12개. bank 비트는 추가하지 않는다(행렬 확장용 bank 도 검토 후 기각: 물리 레지스터를 늘리면 면적 목표와 반대, 늘리지 않으면 이름만 바뀜).
 
 ## 2. 미정 사항
 
@@ -93,14 +94,15 @@
 - MMULSW 곱 phase 에 `Addrsrc = 0` (주소 = PC). tb 가 이 클럭에 데이터 주소가 나오면 실패 처리.
 - `inout_sw` 는 CPU_CONTROL 내부 레지스터로만 남음(SW, MSWX 쓰기 시점). 포트 제거, `irq` 포트 추가.
 - 주의: SW/MSWX 의 첫 클럭(counter 0)에는 쓰기 주소가 `memwrite = 0` 으로 먼저 버스에 나온다. 보드는 이 클럭을 읽기와 구분할 수 없으므로 FLASH_DATA(읽기 부작용)에 SW 하지 말 것. 다른 레지스터는 읽기 부작용이 없어 무해.
-- 합성 위험: 레지스터 10개 → 15개. 기존 합성에서 레지스터 파일이 633,370 µm² 중 361,958 µm². 단순 비례면 약 +180,000 µm² 로 1 mm × 1 mm(패드 포함)에 맞는지 합성 단계에서 확인 필요.
+- dev_banked: 레지스터 파일 축소(1절). Oasys 결과(15개 842,342 µm² 81.6%, 12개 731,290 µm² 70.8%, 한도 722,579 µm²) 기준으로 ira 3비트와 ra/sp 4비트를 더 줄여 약 67-69% 를 예상. 15개일 때 합성 최악 경로 끝점이 ira 쓰기 mux(`rf_reg[11][11]/D`)였는데, ira 전용화로 이 경로가 없어진다.
+- 합성 위험(이전): 레지스터 10개 → 15개. 기존 합성에서 레지스터 파일이 633,370 µm² 중 361,958 µm². 단순 비례면 약 +180,000 µm² 로 1 mm × 1 mm(패드 포함)에 맞는지 합성 단계에서 확인 필요.
 - 게이트 수준 tb(`tb_top_cpu_check_syn.sv`, `tb_top_cpu_check_nitro.sv`)와 filelist 는 아직 `inout_sw` 를 쓴다. 합성 단계에서 다시 만든다. `top_if.sv`, `SRAM.sv`, `tb_top_cpu.sv`, `cpu_padded.v` 는 새 포트로 고침.
 
 ## 4.2 CPU 테스트
 
 - `verif/cpu/run_cpu_tests.py`: directed(`verif/cpu/tests/*.s`, `.irq`) + 랜덤 300개(`gen_random.py`). 어셈블 → ISS 결과와 RTL(`chip/tb/tb_top_cpu_check.sv`, Verilator) 결과를 글자 그대로 비교: 메모리 쓰기(클럭, 주소, 값), 최종 레지스터, HALT 클럭.
 - 클럭 번호: 리셋 해제 후 첫 클럭이 0, 첫 명령어는 클럭 1 시작. tb 는 negedge 에 irq 를 바꾸고 상태를 기록한다.
-- 랜덤 프로그램: 앞쪽 분기만, 쓰기는 데이터 영역만, ISR 은 `ADDI t2, 1; RETI`. 코드가 0x1C0 을 넘으면 데이터와 겹쳐 어셈블 오류가 나므로 길이 30-75 단위로 제한.
+- 랜덤 프로그램: 앞쪽 분기만, 쓰기는 데이터 영역만, ISR 은 `ADDI m8, 1; RETI`. x13, x14, x15, ira 도 읽기/쓰기 대상에 넣어 "읽으면 0, 쓰기 무시" 를 확인한다. `t_regs.s` 는 ra/sp 10비트 잘림과 미구현 레지스터를 확인한다. 코드가 0x1C0 을 넘으면 데이터와 겹쳐 어셈블 오류가 나므로 길이 30-75 단위로 제한.
 
 ## 5. 레지스터 번호
 
@@ -109,11 +111,11 @@
 | 0 | zero | 항상 0 |
 | 1-4 | m1-m4 | X1 (행 우선 00, 01, 10, 11) |
 | 5-8 | m5-m8 | X2 |
-| 9 | ra | |
+| 9 | ra | dev_banked: 10비트 |
 | 10 | addr | LIM 목적지 (기존 x10 과 같음) |
-| 11 | ira | Interrupt 복귀 주소, 사용자 코드 사용 금지 |
-| 12 | sp | 마지막 항목을 가리킴, 위로 쌓음 |
-| 13-15 | t0-t2 | |
+| 11 | ira | Interrupt 복귀 주소, 9비트 전용. 일반 읽기 0, 일반 쓰기 무시 |
+| 12 | sp | 마지막 항목을 가리킴, 위로 쌓음. dev_banked: 10비트 |
+| 13-15 | (없음) | dev_banked: 미구현, 읽기 0, 쓰기 무시. 이전 t0-t2 |
 
 ## 6. 펌웨어 개발 메모
 
@@ -176,7 +178,7 @@
 - 부트로더 `sw/boot/bootloader.s`: POST(0x555, 0xAAA) → Host Firmware 복사 → User Data 복사(0x260) → BOOT_CTRL = 0. 실패 시 GPIO_OUT = 0xFFF, HALT.
 - Host Firmware `sw/host/host_fw.s`. 시스템 변수(표 29 대체): 0x2E0 SLOT0_ST, 0x2E1 SLOT_FID, 0x2E4 CL_BUSY, 0x2E5 CL_READY, 0x2E6 FRAME_ID, 0x2E7 RQ_HEAD, 0x2E8 RQ_TAIL, 0x2E9 DROP_CNT, 0x2EA ERR_CNT, 0x2EB CUR_FID. 결과 큐 0x2F0-0x2FF (8칸 x [frame_id, class]). 슬롯 1개라 DMA_SLOT, CL_SLOT, SLOT1_ST 없음 — 명세서 표 29 수정 필요.
 - 부분 결과 형식(하드웨어와 무관한 소프트웨어 약속): 워커 k 의 0x380 + 16k + c (c = 0-9) = 클래스 c 부분 점수(12-bit 부호), 10-15 예비. 점수 = User Data 0x260 + c 의 bias + 네 부분 점수 합, argmax(같으면 낮은 번호). 점수 차가 ±2047 을 넘으면 비교가 틀린다(부호 비트 비교).
-- ISR 은 addr, ra, t0, t1, t2 를 스택에 저장/복원. 핸들러는 이 다섯만 쓴다. TRY_START 는 ra 로 복귀하는 서브루틴(핸들러와 Main 이 같이 씀).
+- ISR 은 addr, ra, m6, m7, m8 을 스택에 저장/복원(dev_banked 전에는 t0-t2). 핸들러는 이 다섯만 쓴다. DO_FC 는 bias 주소를 ra 에 두고(호출 없음) 루프 끝은 m7 과 10 을 비교한다. TRY_START 는 ra 로 복귀하는 서브루틴(핸들러와 Main 이 같이 씀).
 - Main Loop 잠자기: `DI → 할 일 확인 → 없으면 WFI(IE=0, 깨기만) → EI(여기서 진입)`. EI 후 WFI 순서면 핸들러가 WFI 직전에 돌고 WFI 가 다음 irq 까지 잠들어 결과를 놓친다.
 - CC_STAT 은 CLUSTER 핸들러 시점에 LOADED=1, BUSY=0 이므로 DONE = 5, TIMEOUT = 9. 읽은 값을 그대로 다시 쓰면 해당 비트가 해제된다.
 - GPIO_IN[11:1] 은 0 이라고 가정(RUN 비트만 비교). AND 가 없어 마스킹 비용이 크다.
@@ -185,6 +187,7 @@
 
 ## 13. 진행 상황
 
+- dev_banked: 레지스터 12개로 RTL, ISS, 어셈블러, 펌웨어 3개, 시험 펌웨어를 바꾸고 CI 전체 통과(cpu 305, board 6, soc 7, app, UVM 3). Worker 약 29,700클럭(이전 약 32,000). Oasys 합성 확인은 학교 서버에서.
 - 완료: 도구, CPU 수정 + 비교 시험, 보드 RTL + 모듈 시험, 부트로더, Host Firmware, CNN 어플리케이션(정수 정확도 0.914, Worker 약 32,500클럭), 보드 전체 시험(시험용 + 실제 CNN), 오류 시나리오 5개(drop, run0, timeout, post, buserr), SVA 5개(bind, --assert), UVM 환경(base, stress, run test), README 갱신.
 - 남음: CPU 합성·P&R(학교 서버, Oasys/Nitro). 게이트 수준 tb 와 filelist 를 새 포트(irq, inout_sw 없음)로 다시 만들어야 한다. 명세서 수정(3절, 표 7 funct, 표 29).
 
@@ -203,4 +206,5 @@
 - 정수화: 합성곱 가중치 ±8, 특징 = min(pool >> SHIFT, 31), FC ±15. pooling 합이 2047 을 넘지 않게 합성곱 범위를 작게 잡았다.
 - Worker Local SRAM: 코드 0x000-0x143, PTAB 0x144(워커별 블록 주소), 가중치 0x148-0x2FF(워커 4 x 110: conv 9, bias 1, FC 25블록 x 4), 작업 영역 0x390-0x3DE.
 - 합성곱 계산: 커널 행별 3픽셀 패턴 표 T_r[8] 을 실행 시작 때 만들고, 묶음 워드에서 창 4개의 패턴을 시프트/뺄셈으로 구한다(AND 가 없어서). 예상 실행 시간 약 2-3만 클럭.
+- dev_banked 레지스터 배치: WLOOP 는 m1 = w, m2-m6 = w>>1..w>>5 (m6 은 win0 뒤 w>>6), m7 = 표 값, m8 = T_r, ra = acc, sp = 입력. 시프트 값마다 쓰는 창이 하나뿐이라 그 자리에서 ×8, 뺄셈을 한다(임시 레지스터 불필요). 커널 행 루프는 VR 대신 m8 이 TTEND(0x3D8)에 닿으면 끝. m7 은 WLOOP 에서 임시로 쓰므로 pooling 앞에서 1 로 되돌린다. FC 는 X1 아래 행(m3, m4)의 결과를 쓰지 않으므로 m3 = 가중치 주소, m4 = 임시.
 - CI uvm job: 캐시된 Verilator 는 빌드 때 ccache 를 찾아 설정되므로, 캐시 적중 시에도 ccache 를 설치해야 한다 (없으면 verilated 빌드가 'ccache: not found').
