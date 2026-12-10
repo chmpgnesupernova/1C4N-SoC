@@ -1,7 +1,7 @@
 name: ci
 on:
   push:
-    branches: [dev, main]
+    branches: [dev, dev_banked, main]
   pull_request:
   workflow_dispatch:
 jobs:
