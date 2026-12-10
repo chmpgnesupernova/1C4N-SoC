@@ -12,7 +12,7 @@
   .FILL n, v  v 를 n 번 배치
   .ALIGN n    주소를 n 의 배수로
   수식        + - * / % ( ) 와 단항 -. '/' 는 나누어떨어지지 않으면 오류
-  레지스터    zero m1-m8 ra addr ira sp t0-t2 또는 x0-x15
+  레지스터    zero m1-m8 ra addr ira sp 또는 x0-x15 (x13-x15 는 구현되지 않음)
 
 사용
   python3 asm.py in.s -o out.hex [--size 1024] [--list out.lst]
@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 REGS = {"zero": 0, "m1": 1, "m2": 2, "m3": 3, "m4": 4, "m5": 5, "m6": 6, "m7": 7,
-        "m8": 8, "ra": 9, "addr": 10, "ira": 11, "sp": 12, "t0": 13, "t1": 14, "t2": 15}
+        "m8": 8, "ra": 9, "addr": 10, "ira": 11, "sp": 12}
 REGS.update({f"x{i}": i for i in range(16)})
 
 R_OPS = {"ADD": 0x0, "SUB": 0x1, "LW": 0x2, "SW": 0x3, "BNEZ": 0x4}

@@ -21,7 +21,7 @@ chip/                           CPU 칩 (합성, P&R 대상)
     top_cpu_synth.sv            합성 top
     CORE.sv                     PC, IR, 쓰기 mux, Interrupt 진입 주소
     CPU_CONTROL.sv              디코드, 시퀀스 카운터, IE, WFI
-    REGFILE_banked.sv           레지스터 16개
+    REGFILE_banked.sv           레지스터 12개 (x0, x11 ira 9비트, x13-x15 없음, ra/sp 10비트)
     ALU_CORE.sv                 ALU, MAC 누산
     ADDER.sv                    12-bit 가감산기
     MUL.sv                      6-bit 부호 곱셈기

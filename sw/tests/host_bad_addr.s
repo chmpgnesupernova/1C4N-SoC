@@ -6,27 +6,27 @@
     LIM 0x40                    // 0x100
     SW addr, addr               // Host SRAM 영역 쓰기 (BOOT = 0 이므로 무시, BUS_ERR)
     LIM BOOT_CTRL/4
-    LW t0, addr
+    LW m5, addr
     LIM GPIO_OUT/4
-    SW t0, addr
+    SW m5, addr
 .ALIGN 4
 WAIT_FULL:
     LIM DMA_STAT/4
-    LW t0, addr                 // FULL = bit 0 (다른 비트는 0)
+    LW m5, addr                 // FULL = bit 0 (다른 비트는 0)
     LIM GOT/4
-    BNEZ t0, addr
+    BNEZ m5, addr
     LIM WAIT_FULL/4
     BNEZ addr, addr
 .ALIGN 4
 GOT:
     LIM 0x7F
-    SUB t1, t1
-    ADD t1, addr
-    ADDI t1, 3                  // 0x1FF
+    SUB m6, m6
+    ADD m6, addr
+    ADDI m6, 3                  // 0x1FF
     LIM DMA_DST/4
-    SW t1, addr
+    SW m6, addr
     LIM DMA_STAT/4
-    LW t0, addr
+    LW m5, addr
     LIM GPIO_OUT/4
-    SW t0, addr
+    SW m5, addr
     HALT
