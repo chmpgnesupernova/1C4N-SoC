@@ -10,7 +10,8 @@
 // 점수 = bias[c] (User Data 0x260 + c) + 네 워커의 부분 점수 합. 점수 차가 ±2047 을 넘지 않아야 한다.
 // GPIO_OUT = frame_id[7:0] << 4 | class.  GPIO_IN[11:1] 은 0 이라고 가정(RUN 비트만 사용).
 //
-// 레지스터 규칙: 핸들러는 addr, ra, t0, t1, t2 만 쓰고 진입/복귀에서 저장·복원한다.
+// 레지스터 규칙: 핸들러는 addr, ra, m6, m7, m8 만 쓰고 진입/복귀에서 저장·복원한다.
+// (CPU 에는 t0-t2 가 없다. 임시 값은 m 레지스터에 둔다.)
 .INCLUDE "../map/soc_map.inc"
 
 // 시스템 변수 (System Area 0x2E0-0x2EF)
@@ -42,11 +43,11 @@ ISR:
     ADDI sp, 1
     SW ra, sp
     ADDI sp, 1
-    SW t0, sp
+    SW m6, sp
     ADDI sp, 1
-    SW t1, sp
+    SW m7, sp
     ADDI sp, 1
-    SW t2, sp
+    SW m8, sp
     LIM IC_VECTOR/4
     LW ra, addr
     BNEZ ra, ra                 // 핸들러 벡터로
@@ -57,11 +58,11 @@ ISR:
 ISR_EXIT:
     SUB ra, ra
     ADDI ra, 1                  // ra = 1
-    LW t2, sp
+    LW m8, sp
     SUB sp, ra
-    LW t1, sp
+    LW m7, sp
     SUB sp, ra
-    LW t0, sp
+    LW m6, sp
     SUB sp, ra                  // sp -> ra 저장 칸
     SUB sp, ra
     SUB sp, ra                  // sp -> 진입 전 값
@@ -79,31 +80,31 @@ ISR_EXIT:
 .ALIGN 4
 H_FRAME:
     LIM SLOT0_ST/4
-    LW t0, addr
+    LW m6, addr
     LIM HF_DROP/4
-    BNEZ t0, addr               // 슬롯이 FREE 가 아니면 버림
+    BNEZ m6, addr               // 슬롯이 FREE 가 아니면 버림
     LIM FRAME_SLOT_BASE/4
-    SUB t1, t1
-    ADD t1, addr
+    SUB m7, m7
+    ADD m7, addr
     LIM DMA_DST/4
-    SW t1, addr                 // 전송 시작
-    SUB t0, t0
-    ADDI t0, ST_FILL
+    SW m7, addr                 // 전송 시작
+    SUB m6, m6
+    ADDI m6, ST_FILL
     LIM SLOT0_ST/4
-    SW t0, addr
+    SW m6, addr
     LIM HF_END/4
     BNEZ addr, addr
 .ALIGN 4
 HF_DROP:
-    SUB t0, t0
-    ADDI t0, 1
+    SUB m6, m6
+    ADDI m6, 1
     LIM DMA_STAT/4
-    SW t0, addr                 // DMA 버퍼 비움
+    SW m6, addr                 // DMA 버퍼 비움
     LIM SLOT0_ST/4
     ADDI addr, DROP_CNT-SLOT0_ST
-    LW t1, addr
-    ADDI t1, 1
-    SW t1, addr
+    LW m7, addr
+    ADDI m7, 1
+    SW m7, addr
 .ALIGN 4
 HF_END:
     LIM IC_CLR_FRAME/4
@@ -114,19 +115,19 @@ HF_END:
 // ---- DMA: Shared RAM 슬롯으로 전송 완료 ----
 .ALIGN 4
 H_DMA:
-    SUB t0, t0
-    ADDI t0, ST_READY
+    SUB m6, m6
+    ADDI m6, ST_READY
     LIM SLOT0_ST/4
-    SW t0, addr
+    SW m6, addr
     ADDI addr, FRAME_ID-SLOT0_ST
-    LW t1, addr                 // t1 = frame_id
-    SUB t2, t2
-    ADD t2, t1
-    ADDI t2, 1
-    SW t2, addr                 // FRAME_ID++
+    LW m7, addr                 // m7 = frame_id
+    SUB m8, m8
+    ADD m8, m7
+    ADDI m8, 1
+    SW m8, addr                 // FRAME_ID++
     LIM SLOT0_ST/4
     ADDI addr, SLOT_FID-SLOT0_ST
-    SW t1, addr
+    SW m7, addr
     LIM HD_RET/4
     SUB ra, ra
     ADD ra, addr
@@ -143,31 +144,31 @@ HD_RET:
 .ALIGN 4
 H_CLUSTER:
     LIM CC_STAT/4
-    LW t0, addr                 // LOADED=1, BUSY=0: DONE 이면 5, TIMEOUT 이면 9
-    SW t0, addr                 // DONE/TIMEOUT 비트 해제 (1 쓰기)
+    LW m6, addr                 // LOADED=1, BUSY=0: DONE 이면 5, TIMEOUT 이면 9
+    SW m6, addr                 // DONE/TIMEOUT 비트 해제 (1 쓰기)
     LIM SLOT0_ST/4
     SW zero, addr               // 슬롯 FREE
     ADDI addr, CL_BUSY-SLOT0_ST
     SW zero, addr               // CL_BUSY = 0
-    SUB t1, t1
-    ADDI t1, 5
-    SUB t1, t0
+    SUB m7, m7
+    ADDI m7, 5
+    SUB m7, m6
     LIM HC_TIMEOUT/4
-    BNEZ t1, addr
-    SUB t1, t1
-    ADDI t1, 1
+    BNEZ m7, addr
+    SUB m7, m7
+    ADDI m7, 1
     LIM SLOT0_ST/4
     ADDI addr, CL_READY-SLOT0_ST
-    SW t1, addr                 // CL_READY = 1
+    SW m7, addr                 // CL_READY = 1
     LIM HC_END/4
     BNEZ addr, addr
 .ALIGN 4
 HC_TIMEOUT:
     LIM SLOT0_ST/4
     ADDI addr, ERR_CNT-SLOT0_ST
-    LW t1, addr
-    ADDI t1, 1
-    SW t1, addr
+    LW m7, addr
+    ADDI m7, 1
+    SW m7, addr
 .ALIGN 4
 HC_END:
     LIM IC_CLR_CL/4
@@ -175,48 +176,48 @@ HC_END:
     LIM ISR_EXIT/4
     BNEZ addr, addr
 
-// ---- 클러스터 시작 시도 (ra 로 복귀, addr t0 t1 만 사용) ----
+// ---- 클러스터 시작 시도 (ra 로 복귀, addr m6 m7 만 사용) ----
 // 조건: CL_BUSY = 0, CL_READY = 0, 슬롯 READY, RUN = 1
 .ALIGN 4
 TRY_START:
     LIM CL_BUSY/4
-    LW t0, addr
+    LW m6, addr
     ADDI addr, 1
-    LW t1, addr
-    ADD t0, t1
-    BNEZ t0, ra                 // 바쁘거나 결과가 아직 남음
+    LW m7, addr
+    ADD m6, m7
+    BNEZ m6, ra                 // 바쁘거나 결과가 아직 남음
     LIM SLOT0_ST/4
-    LW t0, addr
-    SUB t1, t1
-    ADDI t1, ST_READY
-    SUB t0, t1
-    BNEZ t0, ra                 // READY 슬롯 없음
+    LW m6, addr
+    SUB m7, m7
+    ADDI m7, ST_READY
+    SUB m6, m7
+    BNEZ m6, ra                 // READY 슬롯 없음
     LIM GPIO_IN/4
-    LW t0, addr
-    SUB t1, t1
-    ADDI t1, 1
-    SUB t1, t0
-    BNEZ t1, ra                 // RUN = 0
+    LW m6, addr
+    SUB m7, m7
+    ADDI m7, 1
+    SUB m7, m6
+    BNEZ m7, ra                 // RUN = 0
     LIM FRAME_SLOT_BASE/4
-    SUB t0, t0
-    ADD t0, addr
+    SUB m6, m6
+    ADD m6, addr
     LIM CC_FRAME/4
-    SW t0, addr
+    SW m6, addr
     LIM SLOT0_ST/4
     ADDI addr, SLOT_FID-SLOT0_ST
-    LW t0, addr
+    LW m6, addr
     ADDI addr, CUR_FID-SLOT_FID
-    SW t0, addr
+    SW m6, addr
     LIM CC_START/4
-    SW t0, addr                 // SCATTER 시작
-    SUB t1, t1
-    ADDI t1, ST_BUSY
+    SW m6, addr                 // SCATTER 시작
+    SUB m7, m7
+    ADDI m7, ST_BUSY
     LIM SLOT0_ST/4
-    SW t1, addr
-    SUB t1, t1
-    ADDI t1, 1
+    SW m7, addr
+    SUB m7, m7
+    ADDI m7, 1
     ADDI addr, CL_BUSY-SLOT0_ST
-    SW t1, addr                 // CL_BUSY = 1
+    SW m7, addr                 // CL_BUSY = 1
     BNEZ ra, ra
 
 // ---- 초기화 ----
@@ -226,38 +227,38 @@ INIT:
     SUB sp, sp
     ADD sp, addr
     ADDI sp, 3                  // sp = 0x1FF (스택은 0x200 부터 위로)
-    SUB t1, t1
-    ADDI t1, 1                  // t1 = 1
+    SUB m7, m7
+    ADDI m7, 1                  // m7 = 1
     LIM SYS_VARS_BASE/4
-    SUB t2, t2
-    ADD t2, addr
-    SUB t0, t0
-    ADDI t0, 15
-    ADDI t0, 1                  // 16
+    SUB m8, m8
+    ADD m8, addr
+    SUB m6, m6
+    ADDI m6, 15
+    ADDI m6, 1                  // 16
 .ALIGN 4
 INIT_CLR:                       // 시스템 변수 0 으로
-    SW zero, t2
-    ADDI t2, 1
-    SUB t0, t1
+    SW zero, m8
+    ADDI m8, 1
+    SUB m6, m7
     LIM INIT_CLR/4
-    BNEZ t0, addr
+    BNEZ m6, addr
     LIM 0xFF
     ADDI addr, 4
-    SUB t0, t0
-    ADD t0, addr                // t0 = 0x400 (Worker Firmware Flash 주소)
+    SUB m6, m6
+    ADD m6, addr                // m6 = 0x400 (Worker Firmware Flash 주소)
     LIM CC_PROG/4
-    SW t0, addr
+    SW m6, addr
 .ALIGN 4
 WAIT_LOAD:
     LIM CC_STAT/4
-    LW t0, addr
-    SUB t0, t1                  // LOADED=1, BUSY=0 이면 0
+    LW m6, addr
+    SUB m6, m7                  // LOADED=1, BUSY=0 이면 0
     LIM WAIT_LOAD/4
-    BNEZ t0, addr
-    SUB t0, t0
-    ADDI t0, 7
+    BNEZ m6, addr
+    SUB m6, m6
+    ADDI m6, 7
     LIM IC_ENABLE/4
-    SW t0, addr
+    SW m6, addr
     EI
 
 // ---- Main Loop ----
@@ -266,9 +267,9 @@ MAIN:
     DI
     LIM SLOT0_ST/4
     ADDI addr, CL_READY-SLOT0_ST
-    LW t0, addr
+    LW m6, addr
     LIM DO_FC/4
-    BNEZ t0, addr
+    BNEZ m6, addr
     LIM M_RET/4
     SUB ra, ra
     ADD ra, addr
@@ -278,70 +279,66 @@ MAIN:
 M_RET:
     LIM SLOT0_ST/4
     ADDI addr, RQ_HEAD-SLOT0_ST
-    LW t0, addr
+    LW m6, addr
     ADDI addr, 1
-    LW t1, addr
-    SUB t1, t0                  // tail - head
+    LW m7, addr
+    SUB m7, m6                  // tail - head
     LIM DO_OUT/4
-    BNEZ t1, addr
+    BNEZ m7, addr
     WFI                         // IE = 0: 대기만 하고, 아래 EI 에서 진입
     EI
     LIM MAIN/4
     BNEZ addr, addr
 
-// 결과 큐에서 하나 꺼내 GPIO_OUT (DI 상태로 들어옴, t0 = head)
+// 결과 큐에서 하나 꺼내 GPIO_OUT (DI 상태로 들어옴, m6 = head)
 .ALIGN 4
 DO_OUT:
     LIM RQ_BASE/4
-    ADD addr, t0
-    ADD addr, t0                // RQ_BASE + 2*head
-    LW t1, addr                 // frame_id
+    ADD addr, m6
+    ADD addr, m6                // RQ_BASE + 2*head
+    LW m7, addr                 // frame_id
     ADDI addr, 1
-    LW t2, addr                 // class
-    ADD t1, t1
-    ADD t1, t1
-    ADD t1, t1
-    ADD t1, t1                  // frame_id << 4 (하위 8비트만 남음)
-    ADD t1, t2
+    LW m8, addr                 // class
+    ADD m7, m7
+    ADD m7, m7
+    ADD m7, m7
+    ADD m7, m7                  // frame_id << 4 (하위 8비트만 남음)
+    ADD m7, m8
     LIM GPIO_OUT/4
-    SW t1, addr
-    ADDI t0, 1                  // head = (head + 1) mod 8
-    SUB t2, t2
-    ADD t2, t0
-    SUB t1, t1
-    ADDI t1, 8
-    SUB t2, t1
+    SW m7, addr
+    ADDI m6, 1                  // head = (head + 1) mod 8
+    SUB m8, m8
+    ADD m8, m6
+    SUB m7, m7
+    ADDI m7, 8
+    SUB m8, m7
     LIM DO_OUT_W/4
-    BNEZ t2, addr
-    SUB t0, t0
+    BNEZ m8, addr
+    SUB m6, m6
 .ALIGN 4
 DO_OUT_W:
     LIM SLOT0_ST/4
     ADDI addr, RQ_HEAD-SLOT0_ST
-    SW t0, addr
+    SW m6, addr
     EI
     LIM MAIN/4
     BNEZ addr, addr
 
 // 분류: 점수 = bias + 네 부분 점수, 최대 클래스 (같으면 낮은 번호)
-// m1 점수, m2 부분 점수 주소, m3 읽은 값, m4 부호, m5 최고 점수, m6 최고 클래스,
-// m7 현재 클래스, m8 남은 클래스 수, t0 bias 주소, t1 = 1, t2 첫 클래스 표시
+// m1 점수, m2 부분 점수 주소, m3 읽은 값, m4 부호와 루프 검사, m5 최고 점수, m6 최고 클래스,
+// m7 현재 클래스, m8 첫 클래스 표시, ra bias 주소 (서브루틴 호출이 없으므로 ra 를 쓴다)
 .ALIGN 4
 DO_FC:
     EI
     LIM BIAS/4
-    SUB t0, t0
-    ADD t0, addr
-    SUB t1, t1
-    ADDI t1, 1
-    SUB t2, t2
-    ADDI t2, 1
-    SUB m7, m7
+    SUB ra, ra
+    ADD ra, addr
     SUB m8, m8
-    ADDI m8, 10
+    ADDI m8, 1
+    SUB m7, m7
 .ALIGN 4
 FC_LOOP:
-    LW m1, t0                   // bias[c]
+    LW m1, ra                   // bias[c]
     LIM PARTIAL_BASE/4
     SUB m2, m2
     ADD m2, addr
@@ -359,7 +356,7 @@ FC_LOOP:
     LW m3, m2
     ADD m1, m3
     LIM FC_TAKE/4
-    BNEZ t2, addr               // 첫 클래스는 그대로 최고
+    BNEZ m8, addr               // 첫 클래스는 그대로 최고
     SUB m4, m4
     ADD m4, m1
     SUB m4, m5                  // d = 점수 - 최고
@@ -389,14 +386,18 @@ FC_TAKE:
     ADD m5, m1
     SUB m6, m6
     ADD m6, m7
-    SUB t2, t2
+    SUB m8, m8
 .ALIGN 4
 FC_NEXT:
-    ADDI t0, 1
+    ADDI ra, 1
     ADDI m7, 1
-    SUB m8, t1
+    SUB m4, m4
+    ADD m4, m7
+    LIM 2
+    ADDI addr, 2                // addr = 10
+    SUB m4, addr                // 클래스 10개를 다 봤으면 0
     LIM FC_LOOP/4
-    BNEZ m8, addr
+    BNEZ m4, addr
     // 결과 큐에 (CUR_FID, class) 추가
     LIM SLOT0_ST/4
     ADDI addr, CUR_FID-SLOT0_ST

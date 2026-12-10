@@ -2,9 +2,9 @@
 .INCLUDE "../../../sw/map/soc_map.inc"
 .ORG 0x000
     LIM W_ARG_TILE_ID/4     // 0x3F0
-    LW t0, addr
+    LW m5, addr
     ADDI addr, 1
-    LW t1, addr             // frame_id
+    LW m6, addr             // frame_id
     LIM W_INPUT_BASE/4
     SUB ra, ra
     ADD ra, addr            // src
@@ -18,10 +18,10 @@
     ADDI m2, 1
 .ALIGN 4
 LOOP:
-    LW t2, ra
-    ADD t2, t0
-    ADD t2, t1
-    SW t2, sp
+    LW m7, ra
+    ADD m7, m5
+    ADD m7, m6
+    SW m7, sp
     ADDI ra, 1
     ADDI sp, 1
     SUB m1, m2

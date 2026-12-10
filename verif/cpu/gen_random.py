@@ -2,23 +2,24 @@
 """CPU 랜덤 테스트 프로그램 생성.
 
 항상 HALT 로 끝나는 프로그램을 만든다: 분기는 앞쪽으로만, 메모리 쓰기는 데이터 영역
-(0x200-0x3FF)에만. Interrupt 구간도 함께 만든다. ISR 은 t2 를 세고 RETI 한다.
+(0x200-0x3FF)에만. Interrupt 구간도 함께 만든다. ISR 은 m8 을 세고 RETI 한다.
+x13-x15 와 ira 도 읽기/쓰기 대상에 넣어 '읽으면 0, 쓰기 무시' 를 확인한다.
 사용: python3 gen_random.py <seed> <out.s> <out.irq>
 """
 import random
 import sys
 
 SRC_REGS = ["zero", "m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "ra", "addr", "sp",
-            "t0", "t1", "ira"]
-DST_REGS = ["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "ra", "sp", "t0", "t1"]
+            "x13", "x15", "ira"]
+DST_REGS = ["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "ra", "sp", "x13", "x14"]
 
 
 def gen(seed):
     rnd = random.Random(seed)
     out = [f"// random seed {seed}", ".ORG 0x000", "    LIM MAIN/4", "    BNEZ addr, addr",
-           ".ORG 0x004", "    ADDI t2, 1", "    RETI", ".ALIGN 4", "MAIN:"]
+           ".ORG 0x004", "    ADDI m8, 1", "    RETI", ".ALIGN 4", "MAIN:"]
     # 레지스터 초기화 (리셋되지 않으므로)
-    for r in DST_REGS + ["t2"]:
+    for r in DST_REGS:
         out.append(f"    SUB {r}, {r}")
         out.append(f"    ADDI {r}, {rnd.randrange(16)}")
     n_label = 0

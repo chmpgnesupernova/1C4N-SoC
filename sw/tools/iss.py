@@ -65,6 +65,10 @@ class IrqSchedule:
         return cls(iv)
 
 
+NO_GPR = (0, 11, 13, 14, 15)
+NARROW = (9, 12)
+
+
 class Cpu:
     def __init__(self, bus, irq=None):
         self.bus = bus
@@ -79,13 +83,13 @@ class Cpu:
         self.irq_taken = []  # 진입 클럭
         self.max_cycle = None  # WFI 가 이 클럭까지 깨지 않으면 멈춤
 
-    # 레지스터
+    # 레지스터: x0, x11(ira), x13-x15 는 읽으면 0, 쓰기 무시. ra(x9), sp(x12) 는 10비트.
     def rd(self, i):
-        return 0 if i == 0 else self.r[i]
+        return 0 if i in NO_GPR else self.r[i]
 
     def wr(self, i, v):
-        if i:
-            self.r[i] = v & MASK
+        if i not in NO_GPR:
+            self.r[i] = v & (0x3FF if i in NARROW else MASK)
 
     def mread(self, addr, cyc):
         return self.bus.read(addr & 0x3FF, cyc) & MASK
@@ -246,7 +250,8 @@ def main():
 def result_text(cpu):
     """RTL 테스트벤치와 같은 형식의 결과."""
     lines = [f"W {c} {a:03x} {d:03x}" for c, a, d in cpu.writes]
-    lines += [f"R {i} {cpu.rd(i):03x}" for i in range(1, 16)]
+    # x11 은 일반 읽기로는 0 이지만, 테스트벤치처럼 ira 값을 그대로 적는다.
+    lines += [f"R {i} {(cpu.r[11] if i == 11 else cpu.rd(i)):03x}" for i in range(1, 16)]
     lines.append(f"H {cpu.halt_cycle}")
     return "\n".join(lines) + "\n"
 
