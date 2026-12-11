@@ -9,7 +9,41 @@
 
 합성과 P&R 은 CPU 칩만 수행한다. 컨트롤러는 합성 가능한 RTL 로, 메모리는 behavioral 모델로 작성한다.
 
-## 2. Hardware
+## 2. CPU Overview
+
+12-bit 워드 CPU 이며 주소는 10-bit, PC 는 9-bit 다. 파이프라인은 없다.
+
+| 번호 | 이름 | 폭 | 용도 |
+| --- | --- | --- | --- |
+| 0 | zero | - | 항상 0 |
+| 1-4 | m1-m4 | 12 | 행렬 피연산자 X1, 일반 용도 |
+| 5-8 | m5-m8 | 12 | 행렬 피연산자 X2, 일반 용도 |
+| 9 | ra | 10 | 서브루틴 복귀 주소 |
+| 10 | addr | 12 | LIM 목적지, 주소와 상수 |
+| 11 | ira | 9 | 인터럽트 복귀 주소. 진입 때만 쓰고 RETI 만 읽는다 |
+| 12 | sp | 10 | 스택 포인터 |
+| 13-15 | - | - | 구현하지 않음. 읽으면 0, 쓰기 무시 |
+
+| 명령어 | opcode / funct | 동작 | 클럭 |
+| --- | --- | --- | --- |
+| ADD Rd, Rs | 0 | Rd ← Rd + Rs | 1 |
+| SUB Rd, Rs | 1 | Rd ← Rd − Rs | 1 |
+| LW Rd, Rs | 2 | Rd ← MEM[Rs] | 2 |
+| SW Rd, Rs | 3 | MEM[Rs] ← Rd | 3 |
+| BNEZ Rd, Rs | 4 | Rd ≠ 0 이면 PC ← Rs[8:0] | 1 |
+| ADDI Rd, imm4 | 5 | Rd ← Rd + imm4 (0-15) | 1 |
+| SRAI Rd | 6 | Rd ← Rd >>> 1 | 1 |
+| LIM imm8 | 7 | addr ← imm8 × 4 | 1 |
+| MADD / MSUB | 8 / 000, 001 | X1 ← X1 ± X2 (원소별) | 4 |
+| MMULSW Rs | 8 / 010 | MEM[Rs] 부터 4워드 ← X1 × X2 (하위 6비트 부호 곱) | 13 |
+| MLWX1 / MLWX2 Rs | 8 / 101, 100 | X1 / X2 ← MEM[Rs] 부터 4워드 | 5 |
+| MSWX1 / MSWX2 Rs | 8 / 110, 111 | MEM[Rs] 부터 4워드 ← X1 / X2 | 6 |
+| RETI | 9 / 0000 | PC ← ira, IE ← 1 | 1 |
+| EI / DI | 9 / 0001, 0010 | IE ← 1 / 0 | 1 |
+| WFI | 9 / 0011 | irq 가 올 때까지 정지 | 1 + 대기 |
+| HALT | F | 정지 (0xA-0xE 도 같음) | - |
+
+## 3. Hardware
 
 ```
 chip/                           CPU 칩 (합성, P&R 대상)
@@ -21,7 +55,7 @@ chip/                           CPU 칩 (합성, P&R 대상)
     top_cpu_synth.sv            합성 top
     CORE.sv                     PC, IR, 쓰기 mux, Interrupt 진입 주소
     CPU_CONTROL.sv              디코드, 시퀀스 카운터, IE, WFI
-    REGFILE_banked.sv           레지스터 12개 (x0, x11 ira 9비트, x13-x15 없음, ra/sp 10비트)
+    REGFILE_banked.sv           레지스터 파일 (물리 레지스터 12개)
     ALU_CORE.sv                 ALU, MAC 누산
     ADDER.sv                    12-bit 가감산기
     MUL.sv                      6-bit 부호 곱셈기
@@ -55,7 +89,7 @@ board/                          시스템 RTL
   soc_top.sv                    보드 top
 ```
 
-## 3. Software
+## 4. Software
 
 ```
 sw/
@@ -86,7 +120,7 @@ sw/
     host_bad_addr.s             잘못된 주소를 쓰는 Host Firmware (BUS_ERR, DMA ERR)
 ```
 
-## 4. Verification
+## 5. Verification
 
 ```
 verif/                          검증 (Verilator, GitHub Actions 에서 실행)
