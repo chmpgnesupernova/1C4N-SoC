@@ -1,0 +1,32 @@
+info CHK10: Checking cells...
+info CHK10: Checking pins...
+info CHK10: Checking placement...
+info DP158: Found 864 filler cells in partition cpu_padded and they will be treated as fixed. You might want to remove them before doing detail placement.
+info Found 905 movable and 1048 fixed cells in partition cpu_padded
+info DP136: Found 0 moveable cells and 0 fixed cells to be illegal.
+--------------------------------------------------------------------------------------
+|                                    Cell Errors                                     |
+|-------------+-------+--------+-----------------------------------------------------|
+| Name        | Count | Status | Description                                         | 
+|-------------+-------+--------+-----------------------------------------------------|
+| no_lib_cell | 0     | Passed | Cell has no corresponding library cell              | 
+|-------------+-------+--------+-----------------------------------------------------|
+| unresolved  | 0     | Passed | Cell is not linked against any defined library cell | 
+--------------------------------------------------------------------------------------
+
+
+------------------------------------------------------------------------------------------
+|                                       Pin Errors                                       |
+|----------------------+-------+--------+------------------------------------------------|
+| Name                 | Count | Status | Description                                    | 
+|----------------------+-------+--------+------------------------------------------------|
+| not_connected        | 0     | Passed | Pin is not connected to any net                | 
+|----------------------+-------+--------+------------------------------------------------|
+| pg_not_connected     | 0     | Passed | PG core pin is not connected to any supply net | 
+|----------------------+-------+--------+------------------------------------------------|
+| no_leaf_pin_geometry | 0     | Passed | Leaf pin doesn't have geometry or not placed.  | 
+------------------------------------------------------------------------------------------
+
+
+warning UI705: 'check_design -messages' specified value was ignored.
+info UI33: performed design checks for 0 sec (CPU time: 0 sec; MEM: RSS - 326M, CVMEM - 738M, PVMEM - 829M)

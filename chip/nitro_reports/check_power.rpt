@@ -1,0 +1,17 @@
+info CHK10: Checking route_power...
+-------------------------------------------------------------------------------------------------
+|                                     Power Routing Errors                                      |
+|-----------------------------------+-------+--------+------------------------------------------|
+| Name                              | Count | Status | Description                              | 
+|-----------------------------------+-------+--------+------------------------------------------|
+| power net missing                 | 0     | Passed | Partition does not have a power net      | 
+|-----------------------------------+-------+--------+------------------------------------------|
+| ground net missing                | 0     | Passed | Partition does not have a ground net     | 
+|-----------------------------------+-------+--------+------------------------------------------|
+| power net not connected for cell  | 0     | Passed | cell does not have power net connection  | 
+|-----------------------------------+-------+--------+------------------------------------------|
+| ground net not connected for cell | 0     | Passed | cell does not have ground net connection | 
+-------------------------------------------------------------------------------------------------
+
+
+info UI33: performed route_power checks for 0 sec (CPU time: 0 sec; MEM: RSS - 326M, CVMEM - 738M, PVMEM - 829M)

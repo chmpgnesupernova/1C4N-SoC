@@ -1,0 +1,28 @@
+info CHK10: Checking routing...
+---------------------------------------------------------------------------------------------------------
+|                                            Routing Errors                                             |
+|-------------------------+-------+--------+------------------------------------------------------------|
+| Name                    | Count | Status | Description                                                | 
+|-------------------------+-------+--------+------------------------------------------------------------|
+| global_param_error      | 0     | Passed | The grid is too large for this partiton                    | 
+|-------------------------+-------+--------+------------------------------------------------------------|
+| no_geom_lib_pin         | 0     | Passed | Library cell pin does not have valid geometry              | 
+|-------------------------+-------+--------+------------------------------------------------------------|
+| no_mask_pin             | 0     | Passed | Top level pin  does not have mask on masked layer          | 
+|-------------------------+-------+--------+------------------------------------------------------------|
+| no_regular_via          | 0     | Passed | No regular via on the layer to perform detail routing      | 
+|-------------------------+-------+--------+------------------------------------------------------------|
+| no_min_area_via         | 0     | Passed | No minimum area via on the layer to perform detail routing | 
+|-------------------------+-------+--------+------------------------------------------------------------|
+| no_min_cut_via          | 0     | Passed | No minimum cut number via on the layer to perform detail   | 
+|                         |       |        | routing                                                    | 
+|-------------------------+-------+--------+------------------------------------------------------------|
+| signal_pin_with_pg_name | 0     | Passed | Signal pin has PG-style name                               | 
+|-------------------------+-------+--------+------------------------------------------------------------|
+| signal_net_with_pg_name | 0     | Passed | Signal net has PG-style name                               | 
+|-------------------------+-------+--------+------------------------------------------------------------|
+| high_fanout_nets        | 0     | Passed | Routable nets with fanout > 1M                             | 
+---------------------------------------------------------------------------------------------------------
+
+
+info UI33: performed design checks for 0 sec (CPU time: 0 sec; MEM: RSS - 326M, CVMEM - 739M, PVMEM - 830M)

@@ -1,0 +1,79 @@
+# 1C4N-SoC 메모리 맵 원본.
+# 이 파일만 고치고, gen_map.py 로 board/pkg/soc_pkg.sv 와 sw/map/soc_map.inc 를 다시 만든다.
+# 숫자는 워드 주소. 비트 필드는 [msb, lsb].
+
+params:
+  WORD_BITS: 12
+  ADDR_BITS: 10
+  PC_BITS: 9
+  RESET_VECTOR: 0x000
+  IRQ_VECTOR: 0x004
+  FLASH_WORDS: 4096
+  FRAME_WORDS: 128          # 32x32 binary, 1워드 8픽셀
+  CC_TIMEOUT: 65536         # RUN 상태 최대 클럭
+  WORKERS: 4
+  GATHER_WORDS: 16          # 워커당 부분 결과
+
+# Host 주소 공간
+host:
+  HOST_SRAM: {base: 0x000, size: 512}   # BOOT=1 읽기는 Boot ROM
+  SHARED:    {base: 0x200, size: 448}
+  MMIO:      {base: 0x3C0, size: 64}
+
+# Shared RAM 영역
+shared:
+  STACK:      {base: 0x200, size: 96}
+  USER_DATA:  {base: 0x260, size: 128}
+  SYS_VARS:   {base: 0x2E0, size: 16}
+  SYS_QUEUE:  {base: 0x2F0, size: 16}
+  FRAME_SLOT: {base: 0x300, size: 128}
+  PARTIAL:    {base: 0x380, size: 64}
+
+# Worker Local SRAM
+worker:
+  W_CODE:   {base: 0x000, size: 512}
+  W_WEIGHT: {base: 0x200, size: 256}
+  W_INPUT:  {base: 0x300, size: 128}
+  W_OUTPUT: {base: 0x380, size: 112}
+  W_ARGS:   {base: 0x3F0, size: 15}
+  W_DONE:   {base: 0x3FF, size: 1}
+
+# Worker 인자 (W_ARGS 안)
+worker_args:
+  W_ARG_TILE_ID:  0x3F0
+  W_ARG_FRAME_ID: 0x3F1
+
+# Flash 이미지 (각 이미지 첫 워드 = 길이 N)
+flash:
+  FL_HOST_FW:   {base: 0x000, size: 512}
+  FL_USER_DATA: {base: 0x200, size: 512}
+  FL_WORKER_FW: {base: 0x400, size: 1024}
+  FL_SPARE:     {base: 0x800, size: 2048}
+
+# MMIO 레지스터
+regs:
+  BOOT_CTRL:    {addr: 0x3C0, dev: sbc,  access: rw, bits: {BOOT: [0, 0], BUS_ERR: [1, 1]}}
+  FLASH_ADDR:   {addr: 0x3C4, dev: sbc,  access: w}
+  FLASH_DATA:   {addr: 0x3C8, dev: sbc,  access: r}
+  IC_VECTOR:    {addr: 0x3CC, dev: intc, access: r}
+  IC_ENABLE:    {addr: 0x3D0, dev: intc, access: rw, bits: {EN_FRAME: [0, 0], EN_DMA: [1, 1], EN_CLUSTER: [2, 2]}}
+  IC_CLR_FRAME: {addr: 0x3D4, dev: intc, access: w}
+  IC_CLR_DMA:   {addr: 0x3D8, dev: intc, access: w}
+  IC_CLR_CL:    {addr: 0x3DC, dev: intc, access: w}
+  DMA_DST:      {addr: 0x3E0, dev: dma,  access: w}
+  DMA_STAT:     {addr: 0x3E4, dev: dma,  access: rw, bits: {FULL: [0, 0], BUSY: [1, 1], OVF: [2, 2], ERR: [3, 3]}}
+  CC_PROG:      {addr: 0x3E8, dev: cc,   access: w}
+  CC_FRAME:     {addr: 0x3EC, dev: cc,   access: w}
+  CC_START:     {addr: 0x3F0, dev: cc,   access: w}
+  CC_STAT:      {addr: 0x3F4, dev: cc,   access: rw, bits: {LOADED: [0, 0], BUSY: [1, 1], DONE: [2, 2], TIMEOUT: [3, 3]}}
+  GPIO_OUT:     {addr: 0x3F8, dev: gpio, access: rw}
+  GPIO_IN:      {addr: 0x3FC, dev: gpio, access: r, bits: {RUN: [0, 0]}}
+
+# Interrupt 소스 (번호가 작을수록 우선)
+irqs:
+  FRAME:   {num: 0, vector: 0x1F0}
+  DMA:     {num: 1, vector: 0x1F4}
+  CLUSTER: {num: 2, vector: 0x1F8}
+
+# Cluster Controller 상태
+cc_states: [IDLE, LOAD, SCATTER, RUN, GATHER, DONE]

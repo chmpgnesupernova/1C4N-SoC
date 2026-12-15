@@ -1,0 +1,89 @@
+QuestaSim-64 vlog 2023.4_2 Compiler 2023.12 Dec 18 2023
+Start time: 19:36:50 on Dec 04,2026
+vlog -f ./filelist/top_cpu.f -work ./sim_lib/sp_top_cpu_lib 
+-- Compiling module INVX1
+-- Compiling module INVX2
+-- Compiling module INVX4
+-- Compiling module INVX8
+-- Compiling module BUFX2
+-- Compiling module BUFX4
+-- Compiling module CLKBUFX1
+-- Compiling module CLKBUFX2
+-- Compiling module CLKBUFX4
+-- Compiling module AND2X1
+-- Compiling module AND2X2
+-- Compiling module NAND2X1
+-- Compiling module NAND3X1
+-- Compiling module OR2X1
+-- Compiling module OR2X2
+-- Compiling module NOR2X1
+-- Compiling module NOR3X1
+-- Compiling module XOR2X1
+-- Compiling module XNOR2X1
+-- Compiling module AOI21X1
+-- Compiling module AOI22X1
+-- Compiling module OAI21X1
+-- Compiling module OAI22X1
+-- Compiling module MUX2X1
+-- Compiling module HAX1
+-- Compiling module FAX1
+-- Compiling module TBUFX1
+-- Compiling module TBUFX2
+-- Compiling module LATCHX1
+-- Compiling module DFFPOSX1
+-- Compiling module DFFNEGX1
+-- Compiling module DFFSRX1
+-- Compiling module TIEHIX1
+-- Compiling module TIELOX1
+-- Compiling package top_pkg
+-- Compiling interface top_if
+-- Importing package top_pkg
+-- Compiling package cpu_pkg
+-- Compiling module CPU_CONTROL
+-- Compiling module Buffer_InOut
+-- Compiling module ADDER
+-- Compiling module MUL
+-- Compiling module ALU_CORE
+-- Compiling package REGFILE_banked_sv_unit
+-- Importing package top_pkg
+-- Compiling module REGFILE
+-- Compiling package CORE_sv_unit
+-- Importing package top_pkg
+-- Compiling module CORE
+-- Compiling module top_cpu_synth
+-- Compiling module SRAM
+-- Compiling module tb_top_cpu
+-- Compiling module tb_top_cpu_check
+
+Top level modules:
+	INVX2
+	INVX4
+	INVX8
+	BUFX2
+	BUFX4
+	CLKBUFX1
+	CLKBUFX2
+	CLKBUFX4
+	AND2X1
+	AND2X2
+	NAND2X1
+	NAND3X1
+	OR2X2
+	NOR2X1
+	NOR3X1
+	XOR2X1
+	AOI21X1
+	AOI22X1
+	OAI21X1
+	OAI22X1
+	MUX2X1
+	TBUFX2
+	LATCHX1
+	DFFPOSX1
+	DFFNEGX1
+	DFFSRX1
+	TIEHIX1
+	TIELOX1
+	tb_top_cpu_check
+End time: 19:36:50 on Dec 04,2026, Elapsed time: 0:00:00
+Errors: 0, Warnings: 0
